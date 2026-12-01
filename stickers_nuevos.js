@@ -16,8 +16,8 @@
         linkVerTodos: '/productos',
         masVendidos: {
             titulo: 'EL MÁS VENDIDO DE LA SEMANA',
-            imagen: 'https://d22fxaf9t8d39k.cloudfront.net/7b9f5d0ebb5a5fb09c9cde5d696358a33ce2dca68f2fd4df8acf16080208757c20700.png',
-            link: 'https://www.melmakalcos.com.ar/prints/musica/print-bts-6',
+            imagen: 'https://d22fxaf9t8d39k.cloudfront.net/01aaee5201293160dd37225dc8a1e0cb7a666ae095f6b08d7f730c293be3e02220700.jpg',
+            link: 'https://www.melmakalcos.com.ar/prints/cult/print-negro-pablo-okupas',
             alt: 'MÁS VENDIDO',
             alturaDesktop: 500,
             alturaMovil: 250,
