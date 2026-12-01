@@ -27,7 +27,7 @@
     var NOTICIAS = [
         {
             "titulo": "¡EVENTOS CONFIRMADOS!",
-            "texto": "Estaremos participando en la FERIA KAWAII (7/11)(STAND 116 - SALÓN) y en la K-POP REVOLUTION (14/11)(STAND 39 - PATIO PLANTA BAJA). Ambos eventos se realizarán en el colegio San José (Balvanera), de 12 a 19 hs. Como siempre, llevaremos miles de stickers y pósters de todas las categorías. Podés reservar los tuyos para retirar en los eventos sin cargo. (RECIBIMOS PEDIDOS PARA RETIRAR, HASTA UNA SEMANA ANTES DE CADA EVENTO - NO LO DEJES PARA ÚLTIMO MOMENTOOOO)",
+            "texto": "LA MARKET (DOMINGO 6/12) - CENTRO CULTURAL QUETRÉN (BARRIO CHINO-BELGRANO). \nK-POP REVOLUTION (SÁBADO 12/12)(STAND 39 - PATIO PLANTA BAJA). FERIA KAWAII (19 Y 20 de DICIEMBRE). Ambos eventos (K-POP + FERIA KAWAII) se realizarán en el colegio San José (Balvanera), de 12 a 19 hs. Llevaremos miles de stickers y pósters de todas las categorías (NO SOLO DE LAS TEMÁTICAS DE CADA EVENTO), te esperamos.",
             "link": ""
         },
         {
