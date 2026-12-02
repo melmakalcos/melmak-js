@@ -588,6 +588,83 @@ else melkRelacionados();
   setTimeout(intentarHolo, 300);
 })();
 
+/* ---------- MANTENER LA SELECCIÓN ENTRE ATRIBUTOS (TAMAÑO + MATERIAL) ---------- */
+/* Empretienda resetea los atributos posteriores al primero cuando se toca uno
+   anterior: al elegir 9CM, el material vuelve solo a "VINILO BLANCO". Este parche
+   guarda la selección previa y, si esa combinación tiene stock, la vuelve a aplicar. */
+(function () {
+  var restaurando = false;
+
+  function grupos() {
+    var cont = document.getElementById('product-vip__attributes');
+    if (!cont) return [];
+    var lista = [].slice.call(cont.querySelectorAll('.product-vip__attribute-items'));
+    lista.sort(function (a, b) {
+      return parseInt(a.getAttribute('data-attribute-key'), 10) - parseInt(b.getAttribute('data-attribute-key'), 10);
+    });
+    return lista;
+  }
+
+  function valorSeleccionado(grupo) {
+    var sel = grupo.querySelector('.product-vip__attribute-item--selected');
+    return sel ? sel.getAttribute('data-value') : null;
+  }
+
+  function buscarValor(grupo, valor) {
+    if (valor === null) return null;
+    var items = grupo.querySelectorAll('.product-vip__attribute-item');
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].getAttribute('data-value') === valor) return items[i];
+    }
+    return null;
+  }
+
+  function estado() {
+    var mapa = {};
+    grupos().forEach(function (grupo) {
+      mapa[grupo.getAttribute('data-attribute-key')] = valorSeleccionado(grupo);
+    });
+    return mapa;
+  }
+
+  function restaurar(antes, claveTocada) {
+    var lista = grupos();
+    // De menor a mayor: tocar un atributo posterior no resetea los anteriores.
+    for (var i = 0; i < lista.length; i++) {
+      var grupo = lista[i];
+      var clave = grupo.getAttribute('data-attribute-key');
+      if (clave === claveTocada) continue;
+      if (valorSeleccionado(grupo) === antes[clave]) continue;
+
+      var el = buscarValor(grupo, antes[clave]);
+      // Solo si esa combinación existe: Empretienda la dejó marcada como disponible.
+      if (el && el.classList.contains('product-vip__attribute-item--available')) {
+        restaurando = true;
+        el.click();
+        restaurando = false;
+      }
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    if (restaurando) return;
+    var objetivo = e.target;
+    var item = objetivo && objetivo.closest ? objetivo.closest('.product-vip__attribute-item') : null;
+    if (!item) return;
+    var cont = document.getElementById('product-vip__attributes');
+    if (!cont || !cont.contains(item)) return;
+
+    var claveTocada = item.getAttribute('data-attribute-key');
+    var antes = estado();
+
+    // Esperamos a que Empretienda procese el clic y recién ahí restauramos.
+    window.setTimeout(function () {
+      if (restaurando) return;
+      restaurar(antes, claveTocada);
+    }, 0);
+  }, true);
+})();
+
 (function () {
   var estilo = document.createElement('style');
   estilo.id = 'melk-menu-fix';
