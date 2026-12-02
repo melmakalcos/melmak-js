@@ -320,6 +320,44 @@ function melkRelacionados() {
   'POSTER POSTERS PACK PACKS STICKER STICKERS PRINT PRINTS LAMINA LAMINAS CUADRO CUADROS VINILO DECO SET COMBO NUEVO NUEVA OFERTA EDICION LIMITADA TAMANO TAMANOS CHICO CHICA GRANDE MEDIANO MINI DE DEL LA EL LOS LAS Y CON PARA X A4 A3 A5'.split(' ').forEach(function (p) { GENERICAS[p] = 1; });
   function limpiar(t) { return (t || '').toUpperCase().replace(/[^A-Z0-9ÁÉÍÓÚÑÜ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function palabras(t) { return limpiar(t).split(' ').filter(function (p) { return p.length > 1 && !/\d/.test(p) && !GENERICAS[p]; }); }
+  var FORMATOS = {};
+  'STICKER STICKERS PRINT PRINTS POSTER POSTERS LAMINA LAMINAS CUADRO CUADROS VINILO UV HOLO HOLOGRAFICO HOLOGRAFICA'.split(' ').forEach(function (p) { FORMATOS[p] = 1; });
+  function clave(t) { return limpiar(t).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function formato(nombre, url) {
+    var txt = clave(nombre);
+    if (/\b(STICKER|STICKERS)\b/.test(txt)) return 'STICKER';
+    if (/\b(PRINT|PRINTS|POSTER|POSTERS|LAMINA|LAMINAS|CUADRO|CUADROS)\b/.test(txt)) return 'PRINT';
+    var r = rutaDe(url).toLowerCase();
+    if (r.indexOf('/stickers') === 0) return 'STICKER';
+    if (r.indexOf('/prints') === 0) return 'PRINT';
+    return '';
+  }
+  function tokensDiseno(t) {
+    return clave(t).split(' ').filter(function (p) {
+      return p.length > 1 && !FORMATOS[p] && !GENERICAS[p];
+    });
+  }
+  function puntajeDiseno(actual, candidato) {
+    var a = tokensDiseno(actual), b = tokensDiseno(candidato);
+    if (!a.length || !b.length) return 0;
+    var na = a.filter(function (p) { return /^\d+$/.test(p); });
+    var nb = b.filter(function (p) { return /^\d+$/.test(p); });
+    if (na.length && nb.length) {
+      var coincide = false;
+      for (var n = 0; n < na.length; n++) { if (nb.indexOf(na[n]) >= 0) coincide = true; }
+      if (!coincide) return 0;
+    }
+    var comunes = 0;
+    for (var i = 0; i < a.length; i++) { if (b.indexOf(a[i]) >= 0) comunes++; }
+    if (!comunes) return 0;
+    // Para evitar falsos positivos (ej. "RICARDO FORT" vs "RICARDO IORIO"),
+    // pedimos 2 coincidencias o que un nombre esté contenido en el otro.
+    var contenido = a.every(function (x) { return b.indexOf(x) >= 0; }) ||
+      b.every(function (x) { return a.indexOf(x) >= 0; });
+    if (comunes < 2 && !contenido) return 0;
+    var ratio = comunes / Math.min(a.length, b.length);
+    return comunes * 10 + Math.round(ratio * 10);
+  }
   var ruta = location.pathname.replace(/\/+$/, '');
   var h1 = document.querySelector('.product-vip h1, h1');
   if (!h1) return;
@@ -360,7 +398,7 @@ function melkRelacionados() {
     }
     return salida;
   }
-  function porTema() {
+  function candidatosTema() {
     if (!tema) return Promise.resolve(null);
     var tokens = tema.split(' ');
     var consultas = [{ tokens: tokens, texto: tema }];
@@ -380,12 +418,45 @@ function melkRelacionados() {
       }).catch(function () { return { titulo: 'MÁS DE ' + c.texto, items: [] }; });
     }
 
-    return Promise.all(consultas.map(buscar)).then(function (resultados) {
-      for (var k = 0; k < resultados.length; k++) {
-        if (resultados[k].items.length >= 2) return resultados[k];
-      }
-      return null;
+    return Promise.all(consultas.map(buscar)).then(function (res) {
+      return { full: res[0], first: res[1] || null };
     });
+  }
+  function porTema(c) {
+    if (!c) return null;
+    // Solo usamos la búsqueda por nombre completo (precisa). La búsqueda por la
+    // primera palabra queda reservada para detectar el mismo diseño en otro formato.
+    if (c.full && c.full.items.length) return c.full;
+    return null;
+  }
+  function porDiseno(c) {
+    if (!c) return null;
+    var actual = h1.textContent;
+    var fmt = formato(actual, ruta);
+    if (!fmt) return null;
+
+    var pool = [], vistos = {};
+    [c.full, c.first].forEach(function (r) {
+      if (!r) return;
+      for (var k = 0; k < r.items.length; k++) {
+        var p = r.items[k];
+        if (vistos[p.url]) continue;
+        vistos[p.url] = 1;
+        pool.push(p);
+      }
+    });
+
+    var otros = [];
+    for (var k = 0; k < pool.length; k++) {
+      var p = pool[k];
+      if (formato(p.nom, p.url) === fmt) continue;
+      var score = puntajeDiseno(actual, p.nom);
+      if (score > 0) otros.push({ p: p, score: score });
+    }
+    if (!otros.length) return null;
+    otros.sort(function (a, b) { return b.score - a.score; });
+    var items = otros.map(function (o) { return o.p; });
+    return { titulo: 'TAMBIÉN EN ' + (fmt === 'STICKER' ? 'POSTER' : 'STICKER'), items: items };
   }
   function porCategoria() {
     if (!categoriaUrl) return Promise.resolve(null);
@@ -441,14 +512,20 @@ function melkRelacionados() {
     caja.appendChild(grilla); seccion.appendChild(caja); ficha.insertAdjacentElement('afterend', seccion);
   }
   var guardado = null;
-  try { guardado = sessionStorage.getItem('melkrel2:' + ruta); } catch (e) { }
+  try { guardado = sessionStorage.getItem('melkrel3:' + ruta); } catch (e) { }
   if (guardado) {
     try { var dato = JSON.parse(guardado); if (dato && dato.items && dato.items.length) { pintar(dato); return; } } catch (e) { }
   }
-  porTema().then(function (r) { return r || porCategoria(); }).then(function (r) { return r || porCatalogo(); }).then(function (r) {
+  candidatosTema().then(function (c) {
+    var dis = porDiseno(c);
+    if (dis) return dis;
+    var gen = porTema(c);
+    if (gen) return gen;
+    return porCategoria().then(function (r) { return r || porCatalogo(); });
+  }).then(function (r) {
     if (!r) return;
     r.items = r.items.slice(0, 8); pintar(r);
-    try { sessionStorage.setItem('melkrel2:' + ruta, JSON.stringify(r)); } catch (e) { }
+    try { sessionStorage.setItem('melkrel3:' + ruta, JSON.stringify(r)); } catch (e) { }
   }).catch(function () { });
 }
 
