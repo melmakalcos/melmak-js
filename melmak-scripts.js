@@ -362,22 +362,44 @@ function melkRelacionados() {
   }
   function porTema() {
     if (!tema) return Promise.resolve(null);
-    return bajar('/search?q=' + encodeURIComponent(tema)).then(function (html) {
-      var tokens = tema.split(' ');
-      var buenos = extraer(html).filter(function (p) {
-        for (var k = 0; k < tokens.length; k++) { if (p.busca.indexOf(tokens[k]) < 0) return false; }
-        return true;
-      });
-      if (buenos.length < 4) return null;
-      return { titulo: 'MÁS DE ' + tema, items: buenos };
-    }).catch(function () { return null; });
+    var tokens = tema.split(' ');
+    var consultas = [{ tokens: tokens, texto: tema }];
+    // Si el nombre completo devuelve pocos, probamos con la palabra más fuerte
+    // (ej. "MORIA CASAN UV" -> "MORIA") para poder completar la fila.
+    if (tokens.length > 1) consultas.push({ tokens: [tokens[0]], texto: tokens[0] });
+
+    function buscar(c) {
+      return bajar('/search?q=' + encodeURIComponent(c.tokens.join(' '))).then(function (html) {
+        var buenos = extraer(html).filter(function (p) {
+          for (var k = 0; k < c.tokens.length; k++) {
+            if (p.busca.indexOf(c.tokens[k]) < 0) return false;
+          }
+          return true;
+        });
+        return { titulo: 'MÁS DE ' + c.texto, items: buenos };
+      }).catch(function () { return { titulo: 'MÁS DE ' + c.texto, items: [] }; });
+    }
+
+    return Promise.all(consultas.map(buscar)).then(function (resultados) {
+      for (var k = 0; k < resultados.length; k++) {
+        if (resultados[k].items.length >= 2) return resultados[k];
+      }
+      return null;
+    });
   }
   function porCategoria() {
     if (!categoriaUrl) return Promise.resolve(null);
     return bajar(categoriaUrl).then(function (html) {
       var todos = extraer(html);
-      if (todos.length < 4) return null;
+      if (!todos.length) return null;
       return { titulo: 'MÁS EN ' + categoriaNom, items: todos };
+    }).catch(function () { return null; });
+  }
+  function porCatalogo() {
+    return bajar('/productos').then(function (html) {
+      var todos = extraer(html);
+      if (!todos.length) return null;
+      return { titulo: 'MÁS DE MELMAK', items: todos };
     }).catch(function () { return null; });
   }
   function asegurarEstilo() {
@@ -419,14 +441,14 @@ function melkRelacionados() {
     caja.appendChild(grilla); seccion.appendChild(caja); ficha.insertAdjacentElement('afterend', seccion);
   }
   var guardado = null;
-  try { guardado = sessionStorage.getItem('melkrel1:' + ruta); } catch (e) { }
+  try { guardado = sessionStorage.getItem('melkrel2:' + ruta); } catch (e) { }
   if (guardado) {
     try { var dato = JSON.parse(guardado); if (dato && dato.items && dato.items.length) { pintar(dato); return; } } catch (e) { }
   }
-  porTema().then(function (r) { return r || porCategoria(); }).then(function (r) {
+  porTema().then(function (r) { return r || porCategoria(); }).then(function (r) { return r || porCatalogo(); }).then(function (r) {
     if (!r) return;
     r.items = r.items.slice(0, 8); pintar(r);
-    try { sessionStorage.setItem('melkrel1:' + ruta, JSON.stringify(r)); } catch (e) { }
+    try { sessionStorage.setItem('melkrel2:' + ruta, JSON.stringify(r)); } catch (e) { }
   }).catch(function () { });
 }
 
