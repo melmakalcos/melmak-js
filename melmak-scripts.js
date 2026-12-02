@@ -546,15 +546,18 @@ else melkRelacionados();
     else if (cantidad && cantidad.parentNode) cantidad.parentNode.insertBefore(info, cantidad);
 
     function actualizar() {
-      var sel = items.filter(function (a) {
-        return a.classList.contains('product-vip__attribute-item--selected') ||
+      // Un producto puede tener varios atributos (ej. TAMAÑO + MATERIAL).
+      // Hay que revisar TODAS las opciones seleccionadas, no solo la primera:
+      // si tomamos la primera, gana "6CM" y el holográfico nunca se activa.
+      var activo = items.some(function (a) {
+        var seleccionado =
+          a.classList.contains('product-vip__attribute-item--selected') ||
           a.classList.contains('product-vip__attribute-item--active') ||
           a.classList.contains('is-active') ||
           a.classList.contains('selected') ||
           a.getAttribute('aria-checked') === 'true';
-      })[0];
-      var activo = false;
-      if (sel) activo = esHolo(sel);
+        return seleccionado && esHolo(a);
+      });
       caja.classList.toggle('activo', activo);
       if (badge) badge.classList.toggle('melkh-badge--visible', activo);
       if (info) info.style.display = activo ? 'block' : 'none';
