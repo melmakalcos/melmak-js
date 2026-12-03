@@ -26,18 +26,38 @@
     /* MELMAK_NOTICIAS_INICIO */
     var CONTENIDO_NOTICIAS = {
         "tituloEventos": "EVENTOS CONFIRMADOS",
-        "eventos": [],
+        "eventos": [
+            {
+                "nombre": "CYPHER XL",
+                "cuando": "VIERNES 4/12 - 20HS",
+                "lugar": "QUETRÉN CENTRO CULTURAL - OLAZÁBAL 1784 - BARRIO CHINO - BELGRANO",
+                "link": "https://www.instagram.com/cypherxarg/"
+            },
+            {
+                "nombre": "LA MARKET (ENTRADA GRATUITA)",
+                "cuando": "DOMINGO 6/12 - 12 A 18HS",
+                "lugar": "QUETRÉN CENTRO CULTURAL - OLAZÁBAL 1784 - BARRIO CHINO - BELGRANO",
+                "link": "https://www.instagram.com/lamarketferia/"
+            },
+            {
+                "nombre": "K-POP REVOLUTION (ENTRADA GRATUITA)",
+                "cuando": "SÁBADO 12/12 DE 12 A 19HS",
+                "lugar": "(STAND 39 - PATIO PLANTA BAJA) - AZCUENAGA 158 - COLEGIO SAN JOSÉ - CABA",
+                "link": "https://www.instagram.com/revolutionkpop/"
+            },
+            {
+                "nombre": "FERIA KAWAII (ENTRADA GRATUITA)",
+                "cuando": "SÁBADO 19/12 Y DOMINGO 20/12 DE 12 A 19HS",
+                "lugar": "(STAND 116 PRIMER PISO/SALON) - AZCUENAGA 158 - COLEGIO SAN JOSÉ - CABA",
+                "link": "https://www.instagram.com/feriakawaii.arg/"
+            }
+        ],
         "tituloNoticias": "NOTICIAS",
         "noticias": [
             {
-                "titulo": "¡EVENTOS CONFIRMADOS!",
-                "texto": "LA MARKET (DOMINGO 6/12) - CENTRO CULTURAL QUETRÉN (BARRIO CHINO-BELGRANO). \nK-POP REVOLUTION (SÁBADO 12/12)(STAND 39 - PATIO PLANTA BAJA). FERIA KAWAII (19 Y 20 de DICIEMBRE). Ambos eventos (K-POP + FERIA KAWAII) se realizarán en el colegio San José (Balvanera), de 12 a 19 hs. Llevaremos miles de stickers y pósters de todas las categorías (NO SOLO DE LAS TEMÁTICAS DE CADA EVENTO), te esperamos.",
-                "link": ""
-            },
-            {
                 "titulo": "¿NOS CONOCES DE ANTES Y NO PODÉS VER EL CATÁLOGO DE STICKERS ANTERIOR?",
                 "texto": "Decidimos darle un nuevo comienzo a MELMAK. Se vienen muchos diseños nuevos. Si te quedaste con ganas de comprar stickers del catálogo viejo, este estará disponible (tanto para compras mayoristas como minoristas) durante unas semanas más mientras actualizamos todo lo nuevo. Encontrá el catálogo en el menú superior 'INFORMACIÓN'",
-                "link": ""
+                "link": "https://www.melmakalcos.com.ar/catalogo-viejito"
             },
             {
                 "titulo": "¡NUEVA CATEGORÍA DESBLOQUEADA!",
