@@ -15,7 +15,8 @@ function debounce(func, wait) {
       '.product-vip__carrousel-image { box-shadow: none !important; transition: transform .05s ease-out, filter .05s ease-out; will-change: transform; cursor: pointer; }' +
       '.products-feed__product-wrapper, .products-feed__product-wrapper:hover, .block-products-feed__product-wrapper, .block-products-feed__product-wrapper:hover, .block-products-set__product-wrapper, .block-products-set__product-wrapper:hover { box-shadow: none !important; }' +
       '.block-products-feed__product-media, .products-feed__product-media, .product-preview-carrousel__item { position: relative; overflow: hidden; }' +
-      '.melmak-glare { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; opacity: 0; transition: opacity .3s ease; mix-blend-mode: color-dodge; }'
+      '.melmak-glare { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; opacity: 0; transition: opacity .3s ease; mix-blend-mode: color-dodge; }' +
+      '.product-modal__carrousel, .product-modal__carrousel .uk-slider-items { overflow: visible !important; }'
     ));
     document.head.appendChild(s);
   })();
@@ -51,7 +52,7 @@ function debounce(func, wait) {
       });
     })(catalogos[i]);
 
-    var vips = document.querySelectorAll('.product-vip__carrousel-image');
+    var vips = document.querySelectorAll('.product-vip__carrousel-image, .product-modal-image');
     for (var j = 0; j < vips.length; j++) (function (img) {
       if (img.getAttribute('data-mxm-tilt')) return;
       img.setAttribute('data-mxm-tilt', '1');
@@ -75,6 +76,10 @@ function debounce(func, wait) {
       });
     })(vips[j]);
   }
+
+  // La vista previa del modal se crea después: el módulo holográfico llama a
+  // esta función cuando ya envolvió la imagen, para engancharle el tilt.
+  window.melmakTilt = atar;
 
   atar();
   document.addEventListener('DOMContentLoaded', atar);
@@ -678,6 +683,11 @@ else melkRelacionados();
       prefijo: 'melkh-modal',
       insertarInfo: insertarInfoModal
     });
+
+    // Mismo tilt 3D que la ficha, pero solo con mouse (pointer fino).
+    // En mobile/touch no se engancha para no complicar el scroll.
+    var punteroFino = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (punteroFino && window.melmakTilt) window.melmakTilt();
   }
 
   var timerModal = null;
