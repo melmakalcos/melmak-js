@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MELMAK · Editor de NOTICIAS</title>
+<title>MELMAK · Editor de EVENTOS Y NOTICIAS</title>
 <style>
 @font-face{font-family:"Curda Gouda";src:url("https://cdn.jsdelivr.net/gh/melmakalcos/melmak-js@51a89bfb88809c8675480f42147afd66d90c6f19/Curda%20Gouda.ttf") format("truetype");font-weight:400;font-display:swap}
 :root{--a:#ffee26;--t:#353535;--g:#f3f3f3;--l:#d9d9d9}
@@ -19,7 +19,11 @@ main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
 .btn--a{background:var(--a)}.btn--n{background:var(--t);color:var(--a)}.btn--s{background:#f7f7f7}
 .estado{margin:14px 2px 3px;min-height:18px;font-size:13px;color:#666}.estado.ok{color:#1f7a3d}.estado.error{color:#b3261e}
 .archivo{margin:0 2px 16px;font-size:12px;color:#777;word-break:break-all}
-.lista{display:flex;flex-direction:column;gap:11px}
+.bloque{background:#fff;border:1px solid var(--l);border-radius:15px;padding:16px 16px 20px;margin:18px 0}
+.bloque__cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bloque__cab h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0;color:#666}
+.bloque__cab .btn{padding:8px 12px;font-size:12px}
+.lista{display:flex;flex-direction:column;gap:11px;margin-top:10px}
 .vacio{background:#fff;border:1px dashed var(--l);border-radius:13px;padding:24px;text-align:center;color:#777;font-size:13px}
 .noticia{background:#fff;border:1px solid var(--l);border-radius:13px;padding:13px}
 .cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -33,122 +37,270 @@ textarea,input{width:100%;border:1px solid var(--l);border-radius:8px;padding:9p
 textarea{min-height:60px;resize:vertical}textarea:focus,input:focus{outline:2px solid var(--a);border-color:var(--t)}
 .preview{margin-top:26px}.preview h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 9px;color:#666}
 .marco{background:#fff;border:1px solid var(--l);border-radius:15px;padding:22px 16px}
+.prev-bloque + .prev-bloque{margin-top:30px}
 .ptitulo{font-family:"Curda Gouda",Rubik,sans-serif;font-size:46px;line-height:1;text-align:center;margin:0 0 16px}
 .pcaja{max-width:720px;margin:0 auto;border:3px solid var(--t);border-radius:26px;padding:17px 21px}
+.pcaja--eventos{background:var(--a)}
 .pcaja ul{margin:0;padding-left:23px;list-style:disc outside}.pcaja li{margin:0 0 8px;font-size:14px;line-height:1.5}.pcaja li:last-child{margin-bottom:0}
 .pcaja a{color:var(--t);font-weight:700;text-decoration:underline;text-underline-offset:3px}.pcaja strong{display:block;font-weight:700;line-height:1.35}.pcaja .ptexto{display:block;margin-top:2px}
+.pcaja .pdetalle{font-weight:400}.pcaja .pelink{white-space:nowrap;margin-left:2px}
 .pvacio{text-align:center;color:#777;font-size:13px;margin:0}
 .ayuda{margin:24px 0 0;font-size:12.5px;line-height:1.6;color:#666}.ayuda strong{color:var(--t)}
-@media(max-width:640px){header{align-items:flex-start;flex-direction:column;gap:10px}.barra{position:static}.btn{flex:1 1 auto}.ptitulo{font-size:42px}}
+@media(max-width:640px){header{align-items:flex-start;flex-direction:column;gap:10px}.barra{position:static}.btn{flex:1 1 auto}.ptitulo{font-size:42px}.bloque__cab{flex-direction:column;align-items:flex-start}.bloque__cab .btn{width:100%}}
 </style>
 </head>
 <body>
-<header><div class="marca">MELMAK</div><div><h1>Editor de NOTICIAS</h1><p>Editá las noticias del banner sin tocar el código.</p></div></header>
+<header><div class="marca">MELMAK</div><div><h1>Editor de EVENTOS Y NOTICIAS</h1><p>Editá las dos cajas del banner sin tocar el código.</p></div></header>
 <main>
 <section class="barra">
 <button class="btn btn--a" id="abrir">Abrir banner_principal_demo.js</button>
 <button class="btn btn--n" id="guardar">Guardar cambios</button>
-<button class="btn" id="agregar">+ Agregar noticia</button>
 <button class="btn btn--s" id="backup">Descargar backup</button>
 <input type="file" id="file" accept=".js,text/javascript" hidden>
 </section>
 <p class="estado" id="estado">Abrí el archivo del banner para empezar.</p>
 <p class="archivo" id="archivo">Ningún archivo cargado.</p>
-<section class="lista" id="lista"></section>
-<section class="preview"><h2>Vista previa</h2><div class="marco"><div class="ptitulo">NOTICIAS</div><div class="pcaja" id="pcaja"><ul id="plista"></ul></div><p class="pvacio" id="pvacio" hidden>Si no hay noticias, la sección se oculta en la web.</p></div></section>
-<p class="ayuda"><strong>1.</strong> Abrí <code>banner_principal_demo.js</code>. <strong>2.</strong> Cada noticia lleva un <strong>título en negrita</strong> y el texto debajo; el link es opcional. <strong>3.</strong> Guardá. <strong>4.</strong> Subí el archivo al repositorio y actualizá el hash del script. Si no guarda directo, se descarga una copia: reemplazá el archivo en <code>_test</code>.</p>
+
+<section class="bloque">
+  <div class="bloque__cab">
+    <h2>Eventos confirmados</h2>
+    <button class="btn btn--a" id="agregar-evento" type="button">+ Agregar evento</button>
+  </div>
+  <label for="titulo-eventos">Título de la caja de eventos</label>
+  <input id="titulo-eventos" type="text" placeholder="EVENTOS CONFIRMADOS">
+  <div class="lista" id="lista-eventos"></div>
+</section>
+
+<section class="bloque">
+  <div class="bloque__cab">
+    <h2>Noticias</h2>
+    <button class="btn btn--a" id="agregar" type="button">+ Agregar noticia</button>
+  </div>
+  <label for="titulo-noticias">Título de la caja de noticias</label>
+  <input id="titulo-noticias" type="text" placeholder="NOTICIAS">
+  <div class="lista" id="lista"></div>
+</section>
+
+<section class="preview"><h2>Vista previa</h2><div class="marco">
+  <div class="prev-bloque" id="prev-eventos" hidden>
+    <div class="ptitulo" id="ptitulo-eventos">EVENTOS CONFIRMADOS</div>
+    <div class="pcaja pcaja--eventos"><ul id="plista-eventos"></ul></div>
+  </div>
+  <div class="prev-bloque" id="prev-noticias" hidden>
+    <div class="ptitulo" id="ptitulo-noticias">NOTICIAS</div>
+    <div class="pcaja"><ul id="plista"></ul></div>
+  </div>
+  <p class="pvacio" id="pvacio-todo" hidden>Si no hay eventos ni noticias, la sección se oculta en la web.</p>
+</div></section>
+
+<p class="ayuda"><strong>1.</strong> Abrí <code>banner_principal_demo.js</code>. <strong>2.</strong> En eventos cargá nombre, día y horario, ubicación y link opcional; en noticias, título, texto y link opcional. <strong>3.</strong> Guardá. <strong>4.</strong> Subí el archivo al repositorio y actualizá el hash del script. Si no guarda directo, se descarga una copia: reemplazá el archivo en <code>_test</code>.</p>
 </main>
 <script>
 (function(){
 "use strict";
 var INICIO="/* MELMAK_NOTICIAS_INICIO */", FIN="/* MELMAK_NOTICIAS_FIN */", LINK=/^(https?:\/\/|\/|#|mailto:)/i;
-var estadoEl=document.getElementById("estado"), archivoEl=document.getElementById("archivo"), listaEl=document.getElementById("lista"), plista=document.getElementById("plista"), pvacio=document.getElementById("pvacio"), pcaja=document.getElementById("pcaja"), fileInput=document.getElementById("file");
-var items=[], textoOriginal="", textoBackup="", nombre="", handle=null, sucio=false;
+var estadoEl=document.getElementById("estado"), archivoEl=document.getElementById("archivo");
+var listaEventosEl=document.getElementById("lista-eventos"), listaEl=document.getElementById("lista");
+var tituloEventosInput=document.getElementById("titulo-eventos"), tituloNoticiasInput=document.getElementById("titulo-noticias");
+var plistaEventos=document.getElementById("plista-eventos"), plista=document.getElementById("plista");
+var prevEventos=document.getElementById("prev-eventos"), prevNoticias=document.getElementById("prev-noticias");
+var ptituloEventos=document.getElementById("ptitulo-eventos"), ptituloNoticias=document.getElementById("ptitulo-noticias");
+var pvacioTodo=document.getElementById("pvacio-todo"), fileInput=document.getElementById("file");
+
+var datos={tituloEventos:"EVENTOS CONFIRMADOS",eventos:[],tituloNoticias:"NOTICIAS",noticias:[]};
+var textoOriginal="", textoBackup="", nombre="", handle=null, sucio=false;
+
 function estado(m,t){estadoEl.textContent=m;estadoEl.className="estado"+(t?" "+t:"");}
-function parsear(texto){
-  var i=texto.indexOf(INICIO), f=texto.indexOf(FIN);
+function texto(v){return v==null?"":String(v);}
+
+function normalizar(obj){
+  obj=obj||{};
+  var eventos=(Array.isArray(obj.eventos)?obj.eventos:[]).map(function(e){
+    return {nombre:texto(e&&e.nombre),cuando:texto(e&&e.cuando),lugar:texto(e&&e.lugar),link:texto(e&&e.link)};
+  });
+  var noticias=(Array.isArray(obj.noticias)?obj.noticias:[]).map(function(n){
+    return {titulo:texto(n&&n.titulo),texto:texto(n&&n.texto),link:texto(n&&n.link)};
+  });
+  return {
+    tituloEventos:texto(obj.tituloEventos)||"EVENTOS CONFIRMADOS",
+    eventos:eventos,
+    tituloNoticias:texto(obj.tituloNoticias)||"NOTICIAS",
+    noticias:noticias
+  };
+}
+
+function parsear(textoArchivo){
+  var i=textoArchivo.indexOf(INICIO), f=textoArchivo.indexOf(FIN);
   if(i<0||f<0||f<i) throw new Error("No encontré los marcadores MELMAK_NOTICIAS_INICIO / MELMAK_NOTICIAS_FIN.");
-  var b=texto.slice(i+INICIO.length,f), m=b.match(/var\s+NOTICIAS\s*=\s*([\s\S]*?);\s*$/);
-  if(!m) throw new Error("No encontré var NOTICIAS = [...]; dentro de los marcadores.");
-  var a=JSON.parse(m[1]); if(!Array.isArray(a)) throw new Error("NOTICIAS no es una lista.");
-  return a.map(function(n){return{titulo:n&&n.titulo?String(n.titulo):"",texto:n&&n.texto?String(n.texto):"",link:n&&n.link?String(n.link):""};});
+  var b=textoArchivo.slice(i+INICIO.length,f);
+  var m=b.match(/var\s+CONTENIDO_NOTICIAS\s*=\s*([\s\S]*?);\s*$/);
+  if(m) return normalizar(JSON.parse(m[1]));
+  var viejo=b.match(/var\s+NOTICIAS\s*=\s*([\s\S]*?);\s*$/);
+  if(!viejo) throw new Error("No encontré var CONTENIDO_NOTICIAS = {...}; dentro de los marcadores.");
+  var arr=JSON.parse(viejo[1]);
+  if(!Array.isArray(arr)) throw new Error("NOTICIAS no es una lista.");
+  return normalizar({noticias:arr});
 }
-function serializar(a){
-  var j=JSON.stringify(a,null,4).replace(/\n/g,"\n    "), i=textoOriginal.indexOf(INICIO), f=textoOriginal.indexOf(FIN);
-  return textoOriginal.slice(0,i+INICIO.length)+"\n    var NOTICIAS = "+j+";\n    "+textoOriginal.slice(f);
+
+function serializar(d){
+  var j=JSON.stringify(d,null,4).replace(/\n/g,"\n    "), i=textoOriginal.indexOf(INICIO), f=textoOriginal.indexOf(FIN);
+  return textoOriginal.slice(0,i+INICIO.length)+"\n    var CONTENIDO_NOTICIAS = "+j+";\n    "+textoOriginal.slice(f);
 }
-function cargar(texto,nombreArchivo,h){
-  var a; try{a=parsear(texto);}catch(e){estado(e.message,"error");return;}
-  items=a; textoOriginal=texto; textoBackup=texto; nombre=nombreArchivo||"banner_principal_demo.js"; handle=h||null; sucio=false;
+
+function cargar(textoArchivo,nombreArchivo,h){
+  var d; try{d=parsear(textoArchivo);}catch(e){estado(e.message,"error");return;}
+  datos=d; textoOriginal=textoArchivo; textoBackup=textoArchivo; nombre=nombreArchivo||"banner_principal_demo.js"; handle=h||null; sucio=false;
   archivoEl.textContent="Archivo: "+nombre+(handle?" (guardado directo disponible)":" (se descargará una copia al guardar)");
-  estado("Archivo cargado. "+items.length+" noticia"+(items.length===1?"":"s")+".","ok"); render();
+  estado("Archivo cargado. "+datos.eventos.length+" evento"+(datos.eventos.length===1?"":"s")+" y "+datos.noticias.length+" noticia"+(datos.noticias.length===1?"":"s")+".","ok");
+  tituloEventosInput.value=datos.tituloEventos;
+  tituloNoticiasInput.value=datos.tituloNoticias;
+  renderEventos(); renderNoticias(); preview();
 }
+
 function leer(f){if(!f)return; f.text().then(function(t){cargar(t,f.name,null);}).catch(function(){estado("No se pudo leer el archivo.","error");});}
-function agregar(){items.push({titulo:"",texto:"",link:""});sucio=true;render();var a=listaEl.querySelectorAll("input[type=text]");if(a.length)a[a.length-1].focus();}
-function mover(i,d){var j=i+d;if(j<0||j>=items.length)return;var x=items[i];items[i]=items[j];items[j]=x;sucio=true;render();}
-function borrar(i){items.splice(i,1);sucio=true;render();}
-function render(){
-  listaEl.innerHTML="";
-  if(!items.length){var v=document.createElement("div");v.className="vacio";v.textContent="No hay noticias cargadas. Usá “+ Agregar noticia” o abrí el banner.";listaEl.appendChild(v);}
-  items.forEach(function(it,i){
+
+function moverEvento(i,d){var j=i+d;if(j<0||j>=datos.eventos.length)return;var x=datos.eventos[i];datos.eventos[i]=datos.eventos[j];datos.eventos[j]=x;sucio=true;renderEventos();preview();}
+function borrarEvento(i){datos.eventos.splice(i,1);sucio=true;renderEventos();preview();}
+function agregarEvento(){datos.eventos.push({nombre:"",cuando:"",lugar:"",link:""});sucio=true;renderEventos();preview();var cards=listaEventosEl.querySelectorAll(".noticia");var ult=cards[cards.length-1];if(ult){var inp=ult.querySelector("input[type=text]");if(inp)inp.focus();}}
+
+function mover(i,d){var j=i+d;if(j<0||j>=datos.noticias.length)return;var x=datos.noticias[i];datos.noticias[i]=datos.noticias[j];datos.noticias[j]=x;sucio=true;renderNoticias();preview();}
+function borrar(i){datos.noticias.splice(i,1);sucio=true;renderNoticias();preview();}
+function agregar(){datos.noticias.push({titulo:"",texto:"",link:""});sucio=true;renderNoticias();preview();var inp=listaEl.querySelectorAll("input[type=text]");if(inp.length)inp[inp.length-1].focus();}
+
+function botones(cab,numero,etiqueta,total,alSubir,alBajar,alBorrar){
+  var num=document.createElement("span");num.className="num";num.textContent=String(numero);
+  var tit=document.createElement("span");tit.className="tit";tit.textContent=etiqueta;
+  var ctr=document.createElement("div");ctr.className="ctr";
+  var up=document.createElement("button");up.className="mini";up.type="button";up.title="Subir";up.textContent="↑";up.disabled=numero===1;up.onclick=alSubir;
+  var dn=document.createElement("button");dn.className="mini";dn.type="button";dn.title="Bajar";dn.textContent="↓";dn.disabled=numero===total;dn.onclick=alBajar;
+  var x=document.createElement("button");x.className="mini mini--x";x.type="button";x.title="Borrar";x.textContent="✕";x.onclick=alBorrar;
+  ctr.appendChild(up);ctr.appendChild(dn);ctr.appendChild(x);cab.appendChild(num);cab.appendChild(tit);cab.appendChild(ctr);
+}
+
+function campo(etiqueta,valor,marcador,alEscribir,tipo){
+  var l=document.createElement("label");l.textContent=etiqueta;
+  var inp=document.createElement("input");inp.type=tipo||"text";inp.value=valor;inp.placeholder=marcador;inp.oninput=alEscribir;
+  return [l,inp];
+}
+
+function renderEventos(){
+  listaEventosEl.innerHTML="";
+  if(!datos.eventos.length){var v=document.createElement("div");v.className="vacio";v.textContent="No hay eventos cargados. Usá “+ Agregar evento”.";listaEventosEl.appendChild(v);return;}
+  datos.eventos.forEach(function(ev,i){
     var c=document.createElement("article");c.className="noticia";
     var cab=document.createElement("div");cab.className="cab";
-    var num=document.createElement("span");num.className="num";num.textContent=String(i+1);
-    var tit=document.createElement("span");tit.className="tit";tit.textContent="Noticia "+(i+1);
-    var ctr=document.createElement("div");ctr.className="ctr";
-    var up=document.createElement("button");up.className="mini";up.type="button";up.title="Subir";up.textContent="↑";up.disabled=i===0;up.onclick=function(){mover(i,-1);};
-    var dn=document.createElement("button");dn.className="mini";dn.type="button";dn.title="Bajar";dn.textContent="↓";dn.disabled=i===items.length-1;dn.onclick=function(){mover(i,1);};
-    var x=document.createElement("button");x.className="mini mini--x";x.type="button";x.title="Borrar";x.textContent="✕";x.onclick=function(){borrar(i);};
-    ctr.appendChild(up);ctr.appendChild(dn);ctr.appendChild(x);cab.appendChild(num);cab.appendChild(tit);cab.appendChild(ctr);
-    var lti=document.createElement("label");lti.textContent="Título de la noticia";
-    var ti=document.createElement("input");ti.type="text";ti.value=it.titulo;ti.placeholder="Ej: ¡EVENTOS CONFIRMADOS!";ti.oninput=function(){items[i].titulo=ti.value;sucio=true;preview();};
+    botones(cab,i+1,"Evento "+(i+1),datos.eventos.length,
+      function(){moverEvento(i,-1);},function(){moverEvento(i,1);},function(){borrarEvento(i);});
+    c.appendChild(cab);
+    campo("Nombre del evento",ev.nombre,"Ej: FERIA KAWAII",function(e){datos.eventos[i].nombre=e.target.value;sucio=true;preview();}).forEach(function(x){c.appendChild(x);});
+    campo("Día y horario",ev.cuando,"Ej: SÁBADO 12/12, 20:00",function(e){datos.eventos[i].cuando=e.target.value;sucio=true;preview();}).forEach(function(x){c.appendChild(x);});
+    campo("Ubicación",ev.lugar,"Ej: MORÓN CENTRO",function(e){datos.eventos[i].lugar=e.target.value;sucio=true;preview();}).forEach(function(x){c.appendChild(x);});
+    campo("Link (opcional)",ev.link,"https://...",function(e){datos.eventos[i].link=e.target.value;sucio=true;preview();},"url").forEach(function(x){c.appendChild(x);});
+    listaEventosEl.appendChild(c);
+  });
+}
+
+function renderNoticias(){
+  listaEl.innerHTML="";
+  if(!datos.noticias.length){var v=document.createElement("div");v.className="vacio";v.textContent="No hay noticias cargadas. Usá “+ Agregar noticia”.";listaEl.appendChild(v);return;}
+  datos.noticias.forEach(function(it,i){
+    var c=document.createElement("article");c.className="noticia";
+    var cab=document.createElement("div");cab.className="cab";
+    botones(cab,i+1,"Noticia "+(i+1),datos.noticias.length,
+      function(){mover(i,-1);},function(){mover(i,1);},function(){borrar(i);});
+    c.appendChild(cab);
+    campo("Título de la noticia",it.titulo,"Ej: ¡EVENTOS CONFIRMADOS!",function(e){datos.noticias[i].titulo=e.target.value;sucio=true;preview();}).forEach(function(x){c.appendChild(x);});
     var lt=document.createElement("label");lt.textContent="Texto de la noticia";
-    var ta=document.createElement("textarea");ta.value=it.texto;ta.placeholder="Escribí la noticia...";ta.oninput=function(){items[i].texto=ta.value;sucio=true;preview();};
-    var ll=document.createElement("label");ll.textContent="Link (opcional)";
-    var inp=document.createElement("input");inp.type="url";inp.value=it.link;inp.placeholder="https://... o /productos";inp.oninput=function(){items[i].link=inp.value;sucio=true;preview();};
-    c.appendChild(cab);c.appendChild(lti);c.appendChild(ti);c.appendChild(lt);c.appendChild(ta);c.appendChild(ll);c.appendChild(inp);listaEl.appendChild(c);
+    var ta=document.createElement("textarea");ta.value=it.texto;ta.placeholder="Escribí la noticia...";ta.oninput=function(e){datos.noticias[i].texto=e.target.value;sucio=true;preview();};
+    c.appendChild(lt);c.appendChild(ta);
+    campo("Link (opcional)",it.link,"https://... o /productos",function(e){datos.noticias[i].link=e.target.value;sucio=true;preview();},"url").forEach(function(x){c.appendChild(x);});
+    listaEl.appendChild(c);
   });
-  preview();
 }
+
 function preview(){
-  plista.innerHTML="";var vis=items.filter(function(n){return((n.titulo||"").trim()||(n.texto||"").trim());});pvacio.hidden=vis.length>0;pcaja.hidden=vis.length===0;
-  vis.forEach(function(n){
-    var li=document.createElement("li"),t=(n.titulo||"").trim(),b=(n.texto||"").trim(),l=(n.link||"").trim();
-    var st=document.createElement("strong");st.textContent=t;
-    var sp=document.createElement("span");sp.className="ptexto";sp.textContent=b;
-    if(t&&l){var a=document.createElement("a");a.href=l;a.target="_blank";a.rel="noopener noreferrer";a.appendChild(st);li.appendChild(a);}else if(t){li.appendChild(st);}
-    if(b&&!t&&l){var a2=document.createElement("a");a2.href=l;a2.target="_blank";a2.rel="noopener noreferrer";a2.appendChild(sp);li.appendChild(a2);}else if(b){li.appendChild(sp);}
-    plista.appendChild(li);
-  });
-}
-function validar(){
-  for(var i=0;i<items.length;i++){
-    var t=(items[i].titulo||"").trim(),b=(items[i].texto||"").trim(),l=(items[i].link||"").trim();
-    if(!t&&!b&&!l)continue;
-    if(!t){estado("La noticia "+(i+1)+" no tiene título.","error");return null;}
-    if(!b){estado("La noticia "+(i+1)+" no tiene texto.","error");return null;}
-    if(l&&!LINK.test(l)){estado("El link de la noticia "+(i+1)+" no es válido. Usá https://, http://, /, # o mailto:.","error");return null;}
+  var evVis=datos.eventos.filter(function(e){return (e.nombre||"").trim()||(e.cuando||"").trim()||(e.lugar||"").trim()||(e.link||"").trim();});
+  prevEventos.hidden=evVis.length===0;
+  plistaEventos.innerHTML="";
+  if(evVis.length){
+    ptituloEventos.textContent=(datos.tituloEventos||"").trim()||"EVENTOS CONFIRMADOS";
+    evVis.forEach(function(e){
+      var nombre=(e.nombre||"").trim(),cuando=(e.cuando||"").trim(),lugar=(e.lugar||"").trim(),link=(e.link||"").trim();
+      var li=document.createElement("li");
+      if(nombre){var b=document.createElement("b");b.textContent=nombre;li.appendChild(b);}
+      var partes=[];if(cuando)partes.push(cuando);if(lugar)partes.push(lugar);
+      if(partes.length){var sp=document.createElement("span");sp.className="pdetalle";sp.textContent=(nombre?" — ":"")+partes.join(" — ");li.appendChild(sp);}
+      if(link){li.appendChild(document.createTextNode(". "));var a=document.createElement("a");a.className="pelink";a.href=link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="MÁS INFO";li.appendChild(a);}
+      plistaEventos.appendChild(li);
+    });
   }
-  return items.map(function(n){return{titulo:(n.titulo||"").trim(),texto:(n.texto||"").trim(),link:(n.link||"").trim()};}).filter(function(n){return n.titulo&&n.texto;});
+
+  var notVis=datos.noticias.filter(function(n){return (n.titulo||"").trim()||(n.texto||"").trim();});
+  prevNoticias.hidden=notVis.length===0;
+  plista.innerHTML="";
+  if(notVis.length){
+    ptituloNoticias.textContent=(datos.tituloNoticias||"").trim()||"NOTICIAS";
+    notVis.forEach(function(n){
+      var li=document.createElement("li"),t=(n.titulo||"").trim(),b=(n.texto||"").trim(),l=(n.link||"").trim();
+      var st=document.createElement("strong");st.textContent=t;
+      var sp=document.createElement("span");sp.className="ptexto";sp.textContent=b;
+      if(t&&l){var a=document.createElement("a");a.href=l;a.target="_blank";a.rel="noopener noreferrer";a.appendChild(st);li.appendChild(a);}else if(t){li.appendChild(st);}
+      if(b&&!t&&l){var a2=document.createElement("a");a2.href=l;a2.target="_blank";a2.rel="noopener noreferrer";a2.appendChild(sp);li.appendChild(a2);}else if(b){li.appendChild(sp);}
+      plista.appendChild(li);
+    });
+  }
+  pvacioTodo.hidden=evVis.length>0||notVis.length>0;
 }
-function descargar(texto,nombreArchivo){
-  var b=new Blob([texto],{type:"text/javascript;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
+
+function validar(){
+  var eventos=[];
+  for(var i=0;i<datos.eventos.length;i++){
+    var e=datos.eventos[i],nombre=(e.nombre||"").trim(),cuando=(e.cuando||"").trim(),lugar=(e.lugar||"").trim(),link=(e.link||"").trim();
+    if(!nombre&&!cuando&&!lugar&&!link)continue;
+    if(!nombre){estado("El evento "+(i+1)+" no tiene nombre.","error");return null;}
+    if(link&&!LINK.test(link)){estado("El link del evento "+(i+1)+" no es válido. Usá https://, http://, /, # o mailto:.","error");return null;}
+    eventos.push({nombre:nombre,cuando:cuando,lugar:lugar,link:link});
+  }
+  var noticias=[];
+  for(var j=0;j<datos.noticias.length;j++){
+    var n=datos.noticias[j],t=(n.titulo||"").trim(),b=(n.texto||"").trim(),l=(n.link||"").trim();
+    if(!t&&!b&&!l)continue;
+    if(!t){estado("La noticia "+(j+1)+" no tiene título.","error");return null;}
+    if(!b){estado("La noticia "+(j+1)+" no tiene texto.","error");return null;}
+    if(l&&!LINK.test(l)){estado("El link de la noticia "+(j+1)+" no es válido. Usá https://, http://, /, # o mailto:.","error");return null;}
+    noticias.push({titulo:t,texto:b,link:l});
+  }
+  return {
+    tituloEventos:(datos.tituloEventos||"").trim()||"EVENTOS CONFIRMADOS",
+    eventos:eventos,
+    tituloNoticias:(datos.tituloNoticias||"").trim()||"NOTICIAS",
+    noticias:noticias
+  };
+}
+
+function descargar(textoArchivo,nombreArchivo){
+  var b=new Blob([textoArchivo],{type:"text/javascript;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
   a.href=u;a.download=nombreArchivo||"banner_principal_demo.js";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1500);
 }
+
 async function guardar(){
   if(!textoOriginal){estado("Primero abrí banner_principal_demo.js.","error");return;}
   var limpio=validar();if(!limpio)return;var salida=serializar(limpio);
   if(handle&&handle.createWritable){try{var w=await handle.createWritable();await w.write(salida);await w.close();textoOriginal=salida;sucio=false;estado("Guardado directo en "+nombre+".","ok");return;}catch(e){estado("No se pudo guardar directo; se descarga una copia.","error");}}
   descargar(salida,nombre||"banner_principal_demo.js");estado("Se descargó "+(nombre||"banner_principal_demo.js")+". Reemplazá el archivo en _test.","ok");
 }
+
+tituloEventosInput.oninput=function(){datos.tituloEventos=tituloEventosInput.value;sucio=true;preview();};
+tituloNoticiasInput.oninput=function(){datos.tituloNoticias=tituloNoticiasInput.value;sucio=true;preview();};
+document.getElementById("agregar-evento").onclick=agregarEvento;
+document.getElementById("agregar").onclick=agregar;
+document.getElementById("guardar").onclick=guardar;
+document.getElementById("backup").onclick=function(){if(!textoBackup){estado("Todavía no abriste el banner.","error");return;}descargar(textoBackup,"banner_principal_demo-BACKUP.js");estado("Backup descargado.","ok");};
 document.getElementById("abrir").onclick=async function(){
   if(window.showOpenFilePicker){try{var hs=await window.showOpenFilePicker({multiple:false,types:[{description:"JavaScript",accept:{"text/javascript":[".js"]}}]});var f=await hs[0].getFile(),t=await f.text();cargar(t,f.name,hs[0]);return;}catch(e){if(e&&e.name==="AbortError")return;estado("No se pudo abrir directo. Elegí el archivo con el selector.","error");}}
   fileInput.value="";fileInput.click();
 };
 fileInput.onchange=function(){leer(fileInput.files&&fileInput.files[0]);};
-document.getElementById("agregar").onclick=agregar;
-document.getElementById("guardar").onclick=guardar;
-document.getElementById("backup").onclick=function(){if(!textoBackup){estado("Todavía no abriste el banner.","error");return;}descargar(textoBackup,"banner_principal_demo-BACKUP.js");estado("Backup descargado.","ok");};
 document.addEventListener("dragover",function(e){e.preventDefault();});
 document.addEventListener("drop",function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)leer(f);});
 window.addEventListener("beforeunload",function(e){if(sucio){e.preventDefault();e.returnValue="";}});

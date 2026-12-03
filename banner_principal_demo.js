@@ -24,28 +24,33 @@
     ];
 
     /* MELMAK_NOTICIAS_INICIO */
-    var NOTICIAS = [
-        {
-            "titulo": "¡EVENTOS CONFIRMADOS!",
-            "texto": "LA MARKET (DOMINGO 6/12) - CENTRO CULTURAL QUETRÉN (BARRIO CHINO-BELGRANO). \nK-POP REVOLUTION (SÁBADO 12/12)(STAND 39 - PATIO PLANTA BAJA). FERIA KAWAII (19 Y 20 de DICIEMBRE). Ambos eventos (K-POP + FERIA KAWAII) se realizarán en el colegio San José (Balvanera), de 12 a 19 hs. Llevaremos miles de stickers y pósters de todas las categorías (NO SOLO DE LAS TEMÁTICAS DE CADA EVENTO), te esperamos.",
-            "link": ""
-        },
-        {
-            "titulo": "¿NOS CONOCES DE ANTES Y NO PODÉS VER EL CATÁLOGO DE STICKERS ANTERIOR?",
-            "texto": "Decidimos darle un nuevo comienzo a MELMAK. Se vienen muchos diseños nuevos. Si te quedaste con ganas de comprar stickers del catálogo viejo, este estará disponible (tanto para compras mayoristas como minoristas) durante unas semanas más mientras actualizamos todo lo nuevo. Encontrá el catálogo en el menú superior 'INFORMACIÓN'",
-            "link": ""
-        },
-        {
-            "titulo": "¡NUEVA CATEGORÍA DESBLOQUEADA!",
-            "texto": "En los eventos y ferias no paramos de vender prints. Lo que arrancó como una variante terminó impulsando las ganas de crear nuevos diseños. Encontralos en el CATÁLOGO. Podés retirarlos en MORÓN CENTRO (ZONA OESTE-BS.AS) o te los enviamos a tu casa :)",
-            "link": ""
-        },
-        {
-            "titulo": "TODO ES HOLOGRÁFICO",
-            "texto": "¡Siiii, al fin! Ahora todos los stickers de nuestro catálogo se pueden imprimir sobre vinilo holográfico. Podés elegirlo entre las opciones de compra de cualquier diseño. Además, sumamos información con detalles importantes a tener en cuenta. Y pará, que eso no es todo: en unos días habilitaremos esta opción también para los pedidos personalizados. ¿Tus perritos y michis brillando? Obvioooo",
-            "link": ""
-        }
-    ];
+    var CONTENIDO_NOTICIAS = {
+        "tituloEventos": "EVENTOS CONFIRMADOS",
+        "eventos": [],
+        "tituloNoticias": "NOTICIAS",
+        "noticias": [
+            {
+                "titulo": "¡EVENTOS CONFIRMADOS!",
+                "texto": "LA MARKET (DOMINGO 6/12) - CENTRO CULTURAL QUETRÉN (BARRIO CHINO-BELGRANO). \nK-POP REVOLUTION (SÁBADO 12/12)(STAND 39 - PATIO PLANTA BAJA). FERIA KAWAII (19 Y 20 de DICIEMBRE). Ambos eventos (K-POP + FERIA KAWAII) se realizarán en el colegio San José (Balvanera), de 12 a 19 hs. Llevaremos miles de stickers y pósters de todas las categorías (NO SOLO DE LAS TEMÁTICAS DE CADA EVENTO), te esperamos.",
+                "link": ""
+            },
+            {
+                "titulo": "¿NOS CONOCES DE ANTES Y NO PODÉS VER EL CATÁLOGO DE STICKERS ANTERIOR?",
+                "texto": "Decidimos darle un nuevo comienzo a MELMAK. Se vienen muchos diseños nuevos. Si te quedaste con ganas de comprar stickers del catálogo viejo, este estará disponible (tanto para compras mayoristas como minoristas) durante unas semanas más mientras actualizamos todo lo nuevo. Encontrá el catálogo en el menú superior 'INFORMACIÓN'",
+                "link": ""
+            },
+            {
+                "titulo": "¡NUEVA CATEGORÍA DESBLOQUEADA!",
+                "texto": "En los eventos y ferias no paramos de vender prints. Lo que arrancó como una variante terminó impulsando las ganas de crear nuevos diseños. Encontralos en el CATÁLOGO. Podés retirarlos en MORÓN CENTRO (ZONA OESTE-BS.AS) o te los enviamos a tu casa :)",
+                "link": ""
+            },
+            {
+                "titulo": "TODO ES HOLOGRÁFICO",
+                "texto": "¡Siiii, al fin! Ahora todos los stickers de nuestro catálogo se pueden imprimir sobre vinilo holográfico. Podés elegirlo entre las opciones de compra de cualquier diseño. Además, sumamos información con detalles importantes a tener en cuenta. Y pará, que eso no es todo: en unos días habilitaremos esta opción también para los pedidos personalizados. ¿Tus perritos y michis brillando? Obvioooo",
+                "link": ""
+            }
+        ]
+    };
     /* MELMAK_NOTICIAS_FIN */
 
     /* ==========================================================
@@ -252,6 +257,11 @@
         '.mbbs-noticias__lista a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;}',
         '.mbbs-noticias__lista strong{display:block;font-weight:700;line-height:1.35;}',
         '.mbbs-noticias__lista .mbbs-noticia__texto{display:block;margin-top:2px;}',
+        '.mbbs-noticias__caja.mbbs-noticias__caja--eventos{background:#ffee26;}',
+        '.mbbs-noticias__caja + .mbbs-noticias__titulo{margin-top:clamp(30px,4vw,48px);}',
+        '.mbbs-noticias__lista .mbbs-evento__nombre{font-weight:700;}',
+        '.mbbs-noticias__lista .mbbs-evento__detalle{font-weight:400;}',
+        '.mbbs-noticias__lista .mbbs-evento__link{margin-left:6px;white-space:nowrap;}',
         '@media (min-width:768px){.mbbs-noticias__titulo{font-size:92px;}}',
         '@media (max-width:600px){#melmak-bbs__noticias{padding:40px 14px 18px;}.mbbs-noticias__caja{width:min(360px,100%);padding:18px;}.mbbs-noticias__titulo{font-size:46px;}.mbbs-noticias__lista{font-size:14px;padding-left:20px;}}',
         '#melmak-bbs__clima-wrap + #melmak-bbs__galeria{padding-top:64px;}',
@@ -637,81 +647,155 @@
         return sec;
     }
 
+    function linkSeguro(url) {
+        var u = url ? String(url).trim() : '';
+        return /^(https?:\/\/|\/|#|mailto:)/i.test(u) ? u : '';
+    }
+
+    function crearItemEvento(ev) {
+        var li = document.createElement('li');
+        li.className = 'mbbs-evento';
+
+        if (ev.nombre) {
+            var nombre = document.createElement('b');
+            nombre.className = 'mbbs-evento__nombre';
+            nombre.textContent = ev.nombre;
+            li.appendChild(nombre);
+        }
+
+        var partes = [];
+        if (ev.cuando) { partes.push(ev.cuando); }
+        if (ev.lugar) { partes.push(ev.lugar); }
+        if (partes.length) {
+            var detalle = document.createElement('span');
+            detalle.className = 'mbbs-evento__detalle';
+            detalle.textContent = (ev.nombre ? ' — ' : '') + partes.join(' — ');
+            li.appendChild(detalle);
+        }
+
+        var link = linkSeguro(ev.link);
+        if (link) {
+            li.appendChild(document.createTextNode('. '));
+            var a = document.createElement('a');
+            a.className = 'mbbs-evento__link';
+            a.href = link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'MÁS INFO';
+            li.appendChild(a);
+        }
+
+        return li;
+    }
+
+    function crearItemNoticia(n) {
+        var li = document.createElement('li');
+        var tit = document.createElement('strong');
+        tit.className = 'mbbs-noticia__titulo';
+        tit.textContent = n.titulo;
+        var cuerpo = document.createElement('span');
+        cuerpo.className = 'mbbs-noticia__texto';
+        cuerpo.textContent = n.texto;
+        var link = linkSeguro(n.link);
+
+        if (n.titulo && link) {
+            var a = document.createElement('a');
+            a.href = link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.appendChild(tit);
+            li.appendChild(a);
+        } else if (n.titulo) {
+            li.appendChild(tit);
+        }
+
+        if (n.texto && !n.titulo && link) {
+            var a2 = document.createElement('a');
+            a2.href = link;
+            a2.target = '_blank';
+            a2.rel = 'noopener noreferrer';
+            a2.appendChild(cuerpo);
+            li.appendChild(a2);
+        } else if (n.texto) {
+            li.appendChild(cuerpo);
+        }
+
+        return li;
+    }
+
     function crearNoticias() {
-        var activas = [];
-        for (var i = 0; i < NOTICIAS.length; i++) {
-            var n = NOTICIAS[i];
+        var datos = (typeof CONTENIDO_NOTICIAS !== 'undefined' && CONTENIDO_NOTICIAS) ? CONTENIDO_NOTICIAS : {};
+
+        var eventos = [];
+        var listaEventos = datos.eventos || [];
+        for (var e = 0; e < listaEventos.length; e++) {
+            var ev = listaEventos[e];
+            if (!ev) { continue; }
+            var nombre = ev.nombre ? String(ev.nombre).trim() : '';
+            var cuando = ev.cuando ? String(ev.cuando).trim() : '';
+            var lugar = ev.lugar ? String(ev.lugar).trim() : '';
+            var linkEv = ev.link ? String(ev.link).trim() : '';
+            if (!nombre && !cuando && !lugar) { continue; }
+            eventos.push({ nombre: nombre, cuando: cuando, lugar: lugar, link: linkEv });
+        }
+
+        var noticias = [];
+        var listaNoticias = datos.noticias || [];
+        for (var i = 0; i < listaNoticias.length; i++) {
+            var n = listaNoticias[i];
             if (!n) { continue; }
             var _t = n.titulo ? String(n.titulo).trim() : '';
             var _b = n.texto ? String(n.texto).trim() : '';
             if (!_t && !_b) { continue; }
-            activas.push(n);
+            noticias.push({ titulo: _t, texto: _b, link: n.link ? String(n.link).trim() : '' });
         }
-        if (!activas.length) { return null; }
+
+        if (!eventos.length && !noticias.length) { return null; }
 
         var s = document.createElement('section');
         s.id = 'melmak-bbs__noticias';
-        s.setAttribute('aria-label', 'Noticias MELMAK');
+        s.setAttribute('aria-label', 'Eventos y noticias MELMAK');
 
-        var h = document.createElement('h2');
-        h.className = 'mbbs-noticias__titulo';
-        h.textContent = 'NOTICIAS';
-        s.appendChild(h);
+        if (eventos.length) {
+            var hEv = document.createElement('h2');
+            hEv.className = 'mbbs-noticias__titulo';
+            hEv.textContent = (datos.tituloEventos ? String(datos.tituloEventos).trim() : '') || 'EVENTOS CONFIRMADOS';
+            s.appendChild(hEv);
 
-        var caja = document.createElement('div');
-        caja.className = 'mbbs-noticias__caja';
-        var ul = document.createElement('ul');
-        ul.className = 'mbbs-noticias__lista';
-
-        for (var j = 0; j < activas.length; j++) {
-            var it = activas[j];
-            var titulo = it.titulo ? String(it.titulo).trim() : '';
-            var texto = it.texto ? String(it.texto).trim() : '';
-            if (!titulo && !texto) { continue; }
-            var link = it.link ? String(it.link).trim() : '';
-
-            var li = document.createElement('li');
-            var tit = document.createElement('strong');
-            tit.className = 'mbbs-noticia__titulo';
-            tit.textContent = titulo;
-            var cuerpo = document.createElement('span');
-            cuerpo.className = 'mbbs-noticia__texto';
-            cuerpo.textContent = texto;
-
-            if (titulo && link) {
-                var a = document.createElement('a');
-                a.href = link;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.appendChild(tit);
-                li.appendChild(a);
-            } else if (titulo) {
-                li.appendChild(tit);
+            var cajaEv = document.createElement('div');
+            cajaEv.className = 'mbbs-noticias__caja mbbs-noticias__caja--eventos';
+            var ulEv = document.createElement('ul');
+            ulEv.className = 'mbbs-noticias__lista';
+            for (var k = 0; k < eventos.length; k++) {
+                ulEv.appendChild(crearItemEvento(eventos[k]));
             }
-
-            if (texto && !titulo && link) {
-                var a2 = document.createElement('a');
-                a2.href = link;
-                a2.target = '_blank';
-                a2.rel = 'noopener noreferrer';
-                a2.appendChild(cuerpo);
-                li.appendChild(a2);
-            } else if (texto) {
-                li.appendChild(cuerpo);
-            }
-
-            ul.appendChild(li);
+            cajaEv.appendChild(ulEv);
+            s.appendChild(cajaEv);
         }
 
-        caja.appendChild(ul);
-        s.appendChild(caja);
+        if (noticias.length) {
+            var h = document.createElement('h2');
+            h.className = 'mbbs-noticias__titulo';
+            h.textContent = (datos.tituloNoticias ? String(datos.tituloNoticias).trim() : '') || 'NOTICIAS';
+            s.appendChild(h);
+
+            var caja = document.createElement('div');
+            caja.className = 'mbbs-noticias__caja';
+            var ul = document.createElement('ul');
+            ul.className = 'mbbs-noticias__lista';
+            for (var j = 0; j < noticias.length; j++) {
+                ul.appendChild(crearItemNoticia(noticias[j]));
+            }
+            caja.appendChild(ul);
+            s.appendChild(caja);
+        }
 
         var sinMovimientoNoticias = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!sinMovimientoNoticias && 'IntersectionObserver' in window) {
             s.classList.add('is-init');
             var ioNoticias = new IntersectionObserver(function (ent) {
-                for (var k = 0; k < ent.length; k++) {
-                    if (ent[k].isIntersecting) {
+                for (var m = 0; m < ent.length; m++) {
+                    if (ent[m].isIntersecting) {
                         s.classList.add('is-pop');
                         ioNoticias.disconnect();
                         return;
