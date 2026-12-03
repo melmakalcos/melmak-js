@@ -6,6 +6,14 @@ function debounce(func, wait) {
   };
 }
 
+/* El tema dibuja un degradado gris al pie del carrusel del modal (parece una
+   sombra sobre la imagen). Lo quitamos siempre, también en productos sin holo. */
+(function () {
+  var s = document.createElement('style');
+  s.textContent = '.product-modal__carrousel::after, #product-modal .product-modal__carrousel::after { display: none !important; }';
+  document.head.appendChild(s);
+})();
+
 (function () {
   if (window.matchMedia('(pointer:coarse)').matches) return;
   (function () {
@@ -490,10 +498,10 @@ else melkRelacionados();
       '.melkh-info__tag { display: inline-block; max-width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 7px 14px; border: 2px solid #353535; border-radius: 999px; background: #ffe600; font-size: 10.5px; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; text-align: center; }',
       '.melkh-info__caja { box-sizing: border-box; padding: 12px 14px; border: 2px solid #353535; border-radius: 12px; background: #ffffff; font-size: 12.5px; font-weight: 400; line-height: 1.5; }',
       '.melkh-info__aviso { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }',
-      '.product-modal .melkh-badge { width: 92px; height: 92px; padding: 8px; font-size: 8.5px; }',
-      '.product-modal .melkh-info { margin: 10px 0 14px; }',
-      '.product-modal .melkh-info__tag { font-size: 9.5px; padding: 6px 11px; }',
-      '.product-modal .melkh-info__caja { padding: 10px 12px; font-size: 11.5px; }'
+      '#product-modal .melkh-badge { width: 92px; height: 92px; padding: 8px; font-size: 8.5px; }',
+      '#product-modal .melkh-info { margin: 10px 0 14px; }',
+      '#product-modal .melkh-info__tag { font-size: 9.5px; padding: 6px 11px; }',
+      '#product-modal .melkh-info__caja { padding: 10px 12px; font-size: 11.5px; }'
     ].join('');
     document.head.appendChild(estilo);
   }
@@ -719,54 +727,66 @@ else melkRelacionados();
 /* ---------- MANTENER LA SELECCIÓN ENTRE ATRIBUTOS (TAMAÑO + MATERIAL) ---------- */
 /* Empretienda resetea los atributos posteriores al primero cuando se toca uno
    anterior: al elegir 9CM, el material vuelve solo a "VINILO BLANCO". Este parche
-   guarda la selección previa y, si esa combinación tiene stock, la vuelve a aplicar. */
+   guarda la selección previa y, si esa combinación tiene stock, la vuelve a aplicar.
+   Funciona igual en la ficha de producto y en la vista previa del modal. */
 (function () {
   var restaurando = false;
 
-  function grupos() {
-    var cont = document.getElementById('product-vip__attributes');
-    if (!cont) return [];
-    var lista = [].slice.call(cont.querySelectorAll('.product-vip__attribute-items'));
+  function contexto(item) {
+    if (!item || !item.closest) return null;
+    var cont = item.closest('#product-vip__attributes, #product-modal__attributes');
+    if (!cont) return null;
+    if (item.classList.contains('product-vip__attribute-item')) {
+      return { cont: cont, prefijo: 'product-vip__attribute-item' };
+    }
+    if (item.classList.contains('product-modal__attribute-item')) {
+      return { cont: cont, prefijo: 'product-modal__attribute-item' };
+    }
+    return null;
+  }
+
+  function grupos(ctx) {
+    var lista = [].slice.call(ctx.cont.querySelectorAll('.' + ctx.prefijo + 's'));
     lista.sort(function (a, b) {
       return parseInt(a.getAttribute('data-attribute-key'), 10) - parseInt(b.getAttribute('data-attribute-key'), 10);
     });
     return lista;
   }
 
-  function valorSeleccionado(grupo) {
-    var sel = grupo.querySelector('.product-vip__attribute-item--selected');
+  function valorSeleccionado(grupo, prefijo) {
+    var sel = grupo.querySelector('.' + prefijo + '--selected');
     return sel ? sel.getAttribute('data-value') : null;
   }
 
-  function buscarValor(grupo, valor) {
+  function buscarValor(grupo, valor, prefijo) {
     if (valor === null) return null;
-    var items = grupo.querySelectorAll('.product-vip__attribute-item');
+    var items = grupo.querySelectorAll('.' + prefijo);
     for (var i = 0; i < items.length; i++) {
       if (items[i].getAttribute('data-value') === valor) return items[i];
     }
     return null;
   }
 
-  function estado() {
+  function estado(ctx) {
     var mapa = {};
-    grupos().forEach(function (grupo) {
-      mapa[grupo.getAttribute('data-attribute-key')] = valorSeleccionado(grupo);
+    grupos(ctx).forEach(function (grupo) {
+      mapa[grupo.getAttribute('data-attribute-key')] = valorSeleccionado(grupo, ctx.prefijo);
     });
     return mapa;
   }
 
-  function restaurar(antes, claveTocada) {
-    var lista = grupos();
+  function restaurar(ctx, antes, claveTocada) {
+    var lista = grupos(ctx);
     // De menor a mayor: tocar un atributo posterior no resetea los anteriores.
     for (var i = 0; i < lista.length; i++) {
       var grupo = lista[i];
       var clave = grupo.getAttribute('data-attribute-key');
       if (clave === claveTocada) continue;
-      if (valorSeleccionado(grupo) === antes[clave]) continue;
+      if (valorSeleccionado(grupo, ctx.prefijo) === antes[clave]) continue;
 
-      var el = buscarValor(grupo, antes[clave]);
+      var el = buscarValor(grupo, antes[clave], ctx.prefijo);
       // Solo si esa combinación existe: Empretienda la dejó marcada como disponible.
-      if (el && el.classList.contains('product-vip__attribute-item--available')) {
+      if (el && el.classList.contains(ctx.prefijo + '--available')) {
         restaurando = true;
         el.click();
         restaurando = false;
@@ -777,18 +797,18 @@ else melkRelacionados();
   document.addEventListener('click', function (e) {
     if (restaurando) return;
     var objetivo = e.target;
-    var item = objetivo && objetivo.closest ? objetivo.closest('.product-vip__attribute-item') : null;
+    var item = objetivo && objetivo.closest ? objetivo.closest('.product-vip__attribute-item, .product-modal__attribute-item') : null;
     if (!item) return;
-    var cont = document.getElementById('product-vip__attributes');
-    if (!cont || !cont.contains(item)) return;
+    var ctx = contexto(item);
+    if (!ctx) return;
 
     var claveTocada = item.getAttribute('data-attribute-key');
-    var antes = estado();
+    var antes = estado(ctx);
 
     // Esperamos a que Empretienda procese el clic y recién ahí restauramos.
     window.setTimeout(function () {
       if (restaurando) return;
-      restaurar(antes, claveTocada);
+      restaurar(ctx, antes, claveTocada);
     }, 0);
   }, true);
 })();
