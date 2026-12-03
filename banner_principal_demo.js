@@ -52,7 +52,7 @@
                 "link": "https://www.instagram.com/feriakawaii.arg/"
             }
         ],
-        "infoEventos": "",
+        "infoEventos": "CADA EVENTO TIENE SU RESPECTIVA TEMÁTICA, PERO NO TE ASUSTES. ¡LLEVAMOS STICKERS Y PRINTS DE TODAS LAS CATEGORÍAS!",
         "tituloNoticias": "NOTICIAS",
         "noticias": [
             {
