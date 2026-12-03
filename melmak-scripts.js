@@ -456,13 +456,51 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else melkRelacionados();
 
 /* ---------- EFECTO HOLOGRÁFICO + INFO ESTÁTICA (VERSIÓN BLINDADA) ---------- */
+/* Se usa tanto en la ficha de producto como en la vista previa (modal) de
+   /productos. Cada instancia tiene sus propios IDs para no pisarse. */
 (function () {
-  function melkHolo() {
-    if (document.getElementById('melkh-caja')) return;
-    var img = document.querySelector('.product-vip__carrousel-image');
-    if (!img) return;
-    var items = [].slice.call(document.querySelectorAll('.product-vip__attribute-item'));
-    if (!items.length) return;
+  var estilosListos = false;
+
+  function asegurarEstilos() {
+    if (estilosListos) return;
+    estilosListos = true;
+    if (document.getElementById('melkh-estilo')) return;
+    var estilo = document.createElement('style');
+    estilo.id = 'melkh-estilo';
+    estilo.textContent = [
+      '.melkh-holo-wrap { position: relative; display: block; width: 100%; line-height: 0; overflow: visible !important; }',
+      '.product-vip__carrousel, .product-vip__carrousel-images, .product-vip__left-container { overflow: visible !important; }',
+      '.melkh-holo-wrap > img { display: block; width: 100%; height: auto; }',
+      '.melkh { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; }',
+      '.melkh.activo { opacity: 1; }',
+      '.melkh__capa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; mix-blend-mode: multiply; opacity: .95; }',
+      '.melkh__capa::before { content: ""; position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; background-image: repeating-linear-gradient(115deg, #ffc9f2 0%, #bff6ff 5%, #f6ffbf 10%, #bfffe0 15%, #cfc9ff 20%, #ffe3c9 25%, #ffc9f2 30%); filter: saturate(1.3); transition: filter .3s ease; animation: melkh-mover 3.5s ease-in-out infinite alternate; animation-play-state: paused; will-change: transform; }',
+      '.melkh--moviendo .melkh__capa::before { animation-play-state: running; filter: saturate(2.6); }',
+      '@keyframes melkh-mover { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-12%, 0, 0); } }',
+      '.melkh-badge { position: absolute; left: 15px; top: 15px; bottom: auto; right: auto; width: 112px; height: 112px; box-sizing: border-box; padding: 10px; border-radius: 50%; border: 2px solid #111; background: #ffe600; color: #111; box-shadow: 3px 3px 0 #111; display: none; align-items: center; justify-content: center; text-align: center; font-family: Rubik, system-ui, sans-serif; font-size: 10px; font-weight: 800; line-height: 1.2; letter-spacing: .03em; text-transform: uppercase; transform: rotate(8deg); pointer-events: none; z-index: 9999; transition: opacity .25s ease, transform .25s ease; }',
+      '@media (hover: hover) and (pointer: fine) { .melkh-badge--visible { display: flex; } }',
+      '.melkh-badge--oculto { opacity: 0; transform: rotate(8deg) scale(.8); }',
+      '@media (hover: none) { .melkh.activo .melkh__capa::before { animation: melkh-mover 6s ease-in-out infinite alternate; animation-play-state: running; filter: saturate(1.8); } }',
+      '.melkh-info { margin: 4px 0 20px; width: 100%; max-width: 100%; box-sizing: border-box; font-family: \'Rubik\', system-ui, sans-serif; color: #353535; }',
+      '.melkh-info__tag { display: inline-block; max-width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 7px 14px; border: 2px solid #353535; border-radius: 999px; background: #ffe600; font-size: 10.5px; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; text-align: center; }',
+      '.melkh-info__caja { box-sizing: border-box; padding: 12px 14px; border: 2px solid #353535; border-radius: 12px; background: #ffffff; font-size: 12.5px; font-weight: 400; line-height: 1.5; }',
+      '.melkh-info__aviso { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }',
+      '.product-modal .melkh-badge { width: 92px; height: 92px; padding: 8px; font-size: 8.5px; }',
+      '.product-modal .melkh-info { margin: 10px 0 14px; }',
+      '.product-modal .melkh-info__tag { font-size: 9.5px; padding: 6px 11px; }',
+      '.product-modal .melkh-info__caja { padding: 10px 12px; font-size: 11.5px; }'
+    ].join('');
+    document.head.appendChild(estilo);
+  }
+
+  function melkHolo(opciones) {
+    opciones = opciones || {};
+    var prefijo = opciones.prefijo || 'melkh';
+    var img = opciones.img || document.querySelector('.product-vip__carrousel-image');
+    if (!img) return null;
+    if (img.closest && img.closest('.melkh-holo-wrap')) return null;
+    var items = opciones.items || [].slice.call(document.querySelectorAll('.product-vip__attribute-item'));
+    if (!items.length) return null;
 
     function esHolo(el) {
       if (!el) return false;
@@ -477,44 +515,38 @@ else melkRelacionados();
     }
 
     var hayHolo = items.some(esHolo);
-    if (!hayHolo) return;
+    if (!hayHolo) return null;
+
+    asegurarEstilos();
 
     var svgNS = 'http://www.w3.org/2000/svg', xlinkNS = 'http://www.w3.org/1999/xlink';
-    if (!document.getElementById('melkh-estilo')) {
-      var estilo = document.createElement('style');
-      estilo.id = 'melkh-estilo';
-      estilo.textContent = [
-        '.melkh-holo-wrap { position: relative; display: block; width: 100%; line-height: 0; overflow: visible !important; }',
-        '.product-vip__carrousel, .product-vip__carrousel-images, .product-vip__left-container { overflow: visible !important; }',
-        '.melkh-holo-wrap > img { display: block; width: 100%; height: auto; }',
-        '.melkh { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; }',
-        '.melkh.activo { opacity: 1; }',
-        '.melkh__capa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; -webkit-mask-image: url(#melkh-mascara); mask-image: url(#melkh-mascara); mix-blend-mode: multiply; opacity: .95; }',
-        '.melkh__capa::before { content: ""; position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; background-image: repeating-linear-gradient(115deg, #ffc9f2 0%, #bff6ff 5%, #f6ffbf 10%, #bfffe0 15%, #cfc9ff 20%, #ffe3c9 25%, #ffc9f2 30%); filter: saturate(1.3); transition: filter .3s ease; animation: melkh-mover 3.5s ease-in-out infinite alternate; animation-play-state: paused; will-change: transform; }',
-        '.melkh--moviendo .melkh__capa::before { animation-play-state: running; filter: saturate(2.6); }',
-        '@keyframes melkh-mover { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-12%, 0, 0); } }',
-        '.melkh-badge { position: absolute; left: 15px; top: 15px; bottom: auto; right: auto; width: 112px; height: 112px; box-sizing: border-box; padding: 10px; border-radius: 50%; border: 2px solid #111; background: #ffe600; color: #111; box-shadow: 3px 3px 0 #111; display: none; align-items: center; justify-content: center; text-align: center; font-family: Rubik, system-ui, sans-serif; font-size: 10px; font-weight: 800; line-height: 1.2; letter-spacing: .03em; text-transform: uppercase; transform: rotate(8deg); pointer-events: none; z-index: 9999; transition: opacity .25s ease, transform .25s ease; }',
-        '@media (hover: hover) and (pointer: fine) { .melkh-badge--visible { display: flex; } }',
-        '.melkh-badge--oculto { opacity: 0; transform: rotate(8deg) scale(.8); }',
-        '@media (hover: none) { .melkh.activo .melkh__capa::before { animation: melkh-mover 6s ease-in-out infinite alternate; animation-play-state: running; filter: saturate(1.8); } }',
-        '.melkh-info { margin: 4px 0 20px; width: 100%; max-width: 100%; box-sizing: border-box; font-family: \'Rubik\', system-ui, sans-serif; color: #353535; }',
-        '.melkh-info__tag { display: inline-block; max-width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 7px 14px; border: 2px solid #353535; border-radius: 999px; background: #ffe600; font-size: 10.5px; font-weight: 700; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; text-align: center; }',
-        '.melkh-info__caja { box-sizing: border-box; padding: 12px 14px; border: 2px solid #353535; border-radius: 12px; background: #ffffff; font-size: 12.5px; font-weight: 400; line-height: 1.5; }',
-        '.melkh-info__aviso { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }'
-      ].join('');
-      document.head.appendChild(estilo);
+    var idSvg = prefijo + '-svg';
+    var idFiltro = prefijo + '-blanco';
+    var idMascara = prefijo + '-mascara';
+    var idMascaraImg = prefijo + '-mascara-img';
+    var idCaja = prefijo + '-caja';
+    var idInfo = prefijo + '-info';
+
+    // Si quedó una instancia vieja (por ejemplo, el modal cambió de producto),
+    // la sacamos para no duplicar IDs ni capas.
+    var vieja = document.getElementById(idCaja);
+    var wrapViejo = vieja && vieja.closest ? vieja.closest('.melkh-holo-wrap') : null;
+    if (vieja && (!wrapViejo || !wrapViejo.contains(img))) {
+      vieja.remove();
+      var viejaInfo = document.getElementById(idInfo);
+      if (viejaInfo) viejaInfo.remove();
     }
 
-    if (!document.getElementById('melkh-svg')) {
+    if (!document.getElementById(idSvg)) {
       var svg = document.createElementNS(svgNS, 'svg');
-      svg.id = 'melkh-svg'; svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+      svg.id = idSvg; svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
       svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
       var defs = document.createElementNS(svgNS, 'defs');
-      var filtroBlanco = document.createElementNS(svgNS, 'filter'); filtroBlanco.id = 'melkh-blanco'; filtroBlanco.setAttribute('color-interpolation-filters', 'sRGB');
+      var filtroBlanco = document.createElementNS(svgNS, 'filter'); filtroBlanco.id = idFiltro; filtroBlanco.setAttribute('color-interpolation-filters', 'sRGB');
       var matrizBlanco = document.createElementNS(svgNS, 'feColorMatrix'); matrizBlanco.setAttribute('type', 'matrix'); matrizBlanco.setAttribute('values', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0');
       filtroBlanco.appendChild(matrizBlanco);
-      var mascara = document.createElementNS(svgNS, 'mask'); mascara.id = 'melkh-mascara'; mascara.setAttribute('maskUnits', 'objectBoundingBox'); mascara.setAttribute('maskContentUnits', 'objectBoundingBox'); mascara.setAttribute('style', 'mask-type:alpha');
-      var mascaraImg = document.createElementNS(svgNS, 'image'); mascaraImg.id = 'melkh-mascara-img'; mascaraImg.setAttribute('x', '0'); mascaraImg.setAttribute('y', '0'); mascaraImg.setAttribute('width', '1'); mascaraImg.setAttribute('height', '1'); mascaraImg.setAttribute('preserveAspectRatio', 'none'); mascaraImg.setAttribute('filter', 'url(#melkh-blanco)');
+      var mascara = document.createElementNS(svgNS, 'mask'); mascara.id = idMascara; mascara.setAttribute('maskUnits', 'objectBoundingBox'); mascara.setAttribute('maskContentUnits', 'objectBoundingBox'); mascara.setAttribute('style', 'mask-type:alpha');
+      var mascaraImg = document.createElementNS(svgNS, 'image'); mascaraImg.id = idMascaraImg; mascaraImg.setAttribute('x', '0'); mascaraImg.setAttribute('y', '0'); mascaraImg.setAttribute('width', '1'); mascaraImg.setAttribute('height', '1'); mascaraImg.setAttribute('preserveAspectRatio', 'none'); mascaraImg.setAttribute('filter', 'url(#' + idFiltro + ')');
       mascara.appendChild(mascaraImg); defs.appendChild(filtroBlanco); defs.appendChild(mascara); svg.appendChild(defs); document.body.appendChild(svg);
     }
 
@@ -524,15 +556,19 @@ else melkRelacionados();
       wrap.style.transform = img.style.transform; wrap.style.filter = img.style.filter; wrap.style.transition = img.style.transition; img.style.transform = ''; img.style.filter = '';
     }
 
-    var caja = document.createElement('span'); caja.className = 'melkh'; caja.id = 'melkh-caja'; caja.setAttribute('aria-hidden', 'true');
-    var capa = document.createElement('span'); capa.className = 'melkh__capa'; caja.appendChild(capa);
+    var caja = document.createElement('span'); caja.className = 'melkh'; caja.id = idCaja; caja.setAttribute('aria-hidden', 'true');
+    var capa = document.createElement('span'); capa.className = 'melkh__capa';
+    capa.style.webkitMaskImage = 'url(#' + idMascara + ')';
+    capa.style.maskImage = 'url(#' + idMascara + ')';
+    caja.appendChild(capa);
     var badge = document.createElement('span'); badge.className = 'melkh-badge'; badge.innerHTML = 'PASÁ EL MOUSE<br>PARA VER<br>LOS COLORES';
     wrap.appendChild(badge); wrap.appendChild(caja);
 
     var actualizarMascara = function () {
       var src = img.currentSrc || img.src || ''; if (!src) return;
-      var mascaraImg = document.getElementById('melkh-mascara-img'); if (!mascaraImg) return;
-      mascaraImg.setAttribute('href', src); mascaraImg.setAttributeNS(xlinkNS, 'xlink:href', src);
+      var mascaraImg = document.getElementById(idMascaraImg); if (!mascaraImg) return;
+      mascaraImg.setAttribute('href', src);
+      mascaraImg.setAttributeNS(xlinkNS, 'xlink:href', src);
     };
 
     var ubicar = function () {
@@ -553,19 +589,23 @@ else melkRelacionados();
       img.addEventListener('mouseleave', function () { caja.classList.remove('melkh--moviendo'); badge.classList.remove('melkh-badge--oculto'); });
     }
 
-    var info = document.createElement('div'); info.className = 'melkh-info'; info.id = 'melkh-info'; info.style.display = 'none';
+    var info = document.createElement('div'); info.className = 'melkh-info'; info.id = idInfo; info.style.display = 'none';
     var tag = document.createElement('span'); tag.className = 'melkh-info__tag'; tag.textContent = 'INFORMACIÓN IMPORTANTE SOBRE STICKERS HOLOGRÁFICOS';
     var cajaInfo = document.createElement('div'); cajaInfo.className = 'melkh-info__caja';
     var texto = document.createElement('span'); texto.textContent = 'Material que cambia de color según la luz y el ángulo. El corte se hace sobre el holo. Si el diseño tiene borde de color, se agrega un margen de 1 a 2 mm.';
     var aviso = document.createElement('b'); aviso.className = 'melkh-info__aviso'; aviso.textContent = 'No incluye tinta blanca. Imagen ilustrativa.';
     cajaInfo.appendChild(texto); cajaInfo.appendChild(aviso); info.appendChild(tag); info.appendChild(cajaInfo);
 
-    var cantidad = document.querySelector('.product-vip__quantity');
-    var filaCantidad = cantidad && cantidad.closest ? cantidad.closest('.uk-grid') : null;
-    var contenedorAtributos = document.getElementById('product-vip__attributes');
-    if (filaCantidad && filaCantidad.parentNode) filaCantidad.parentNode.insertBefore(info, filaCantidad);
-    else if (contenedorAtributos && contenedorAtributos.parentNode) contenedorAtributos.parentNode.insertBefore(info, contenedorAtributos.nextSibling);
-    else if (cantidad && cantidad.parentNode) cantidad.parentNode.insertBefore(info, cantidad);
+    if (opciones.insertarInfo) {
+      opciones.insertarInfo(info);
+    } else {
+      var cantidad = document.querySelector('.product-vip__quantity');
+      var filaCantidad = cantidad && cantidad.closest ? cantidad.closest('.uk-grid') : null;
+      var contenedorAtributos = document.getElementById('product-vip__attributes');
+      if (filaCantidad && filaCantidad.parentNode) filaCantidad.parentNode.insertBefore(info, filaCantidad);
+      else if (contenedorAtributos && contenedorAtributos.parentNode) contenedorAtributos.parentNode.insertBefore(info, contenedorAtributos.nextSibling);
+      else if (cantidad && cantidad.parentNode) cantidad.parentNode.insertBefore(info, cantidad);
+    }
 
     function actualizar() {
       // Un producto puede tener varios atributos (ej. TAMAÑO + MATERIAL).
@@ -574,6 +614,7 @@ else melkRelacionados();
       var activo = items.some(function (a) {
         var seleccionado =
           a.classList.contains('product-vip__attribute-item--selected') ||
+          a.classList.contains('product-modal__attribute-item--selected') ||
           a.classList.contains('product-vip__attribute-item--active') ||
           a.classList.contains('is-active') ||
           a.classList.contains('selected') ||
@@ -595,10 +636,14 @@ else melkRelacionados();
       })(items[k]);
     }
     actualizar();
+    return caja;
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', melkHolo);
-  else melkHolo();
+  /* ----- Ficha de producto ----- */
+  function iniciarProducto() { melkHolo(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarProducto);
+  else iniciarProducto();
 
   var melkHoloVueltas = 0;
   function intentarHolo() {
@@ -608,8 +653,59 @@ else melkRelacionados();
     setTimeout(intentarHolo, 300);
   }
   setTimeout(intentarHolo, 300);
-})();
 
+  /* ----- Vista previa (modal) de /productos ----- */
+  function insertarInfoModal(info) {
+    var cont = document.getElementById('product-modal__attributes');
+    if (cont && cont.parentNode) { cont.parentNode.insertBefore(info, cont.nextSibling); return; }
+    var cantidad = document.querySelector('#product-modal .product-modal__quantity');
+    if (cantidad && cantidad.parentNode) cantidad.parentNode.insertBefore(info, cantidad);
+  }
+
+  function iniciarHoloModal() {
+    var modal = document.getElementById('product-modal');
+    if (!modal) return;
+    var cs = window.getComputedStyle ? window.getComputedStyle(modal) : null;
+    if (cs && cs.display === 'none') return;
+    var img = modal.querySelector('img.product-modal-image');
+    if (!img) return;
+    if (img.closest && img.closest('.melkh-holo-wrap')) return;
+    var items = [].slice.call(modal.querySelectorAll('.product-modal__attribute-item'));
+    if (!items.length) return;
+    melkHolo({
+      img: img,
+      items: items,
+      prefijo: 'melkh-modal',
+      insertarInfo: insertarInfoModal
+    });
+  }
+
+  var timerModal = null;
+  function revisarModal() {
+    if (timerModal) window.clearTimeout(timerModal);
+    timerModal = window.setTimeout(function () { timerModal = null; iniciarHoloModal(); }, 120);
+  }
+
+  function observarModal(modal) {
+    if (!modal || modal.getAttribute('data-melkh-obs')) return;
+    modal.setAttribute('data-melkh-obs', '1');
+    new MutationObserver(revisarModal).observe(modal, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revisarModal);
+  else revisarModal();
+
+  new MutationObserver(function () {
+    var modal = document.getElementById('product-modal');
+    if (modal) observarModal(modal);
+    revisarModal();
+  }).observe(document.body, { childList: true });
+})();
 /* ---------- MANTENER LA SELECCIÓN ENTRE ATRIBUTOS (TAMAÑO + MATERIAL) ---------- */
 /* Empretienda resetea los atributos posteriores al primero cuando se toca uno
    anterior: al elegir 9CM, el material vuelve solo a "VINILO BLANCO". Este parche
