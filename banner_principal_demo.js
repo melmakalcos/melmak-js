@@ -52,6 +52,7 @@
                 "link": "https://www.instagram.com/feriakawaii.arg/"
             }
         ],
+        "infoEventos": "",
         "tituloNoticias": "NOTICIAS",
         "noticias": [
             {
@@ -282,6 +283,8 @@
         '.mbbs-noticias__lista .mbbs-evento__nombre{font-weight:700;}',
         '.mbbs-noticias__lista .mbbs-evento__detalle{font-weight:400;}',
         '.mbbs-noticias__lista .mbbs-evento__link{margin-left:6px;white-space:nowrap;}',
+        '.mbbs-eventos__info{margin:clamp(14px,2vw,18px) 0 0;font-weight:700;line-height:1.45;white-space:pre-line;}',
+        '.mbbs-eventos__info:first-child{margin-top:0;}',
         '@media (min-width:768px){.mbbs-noticias__titulo{font-size:92px;}}',
         '@media (max-width:600px){#melmak-bbs__noticias{padding:40px 14px 18px;}.mbbs-noticias__caja{width:min(360px,100%);padding:18px;}.mbbs-noticias__titulo{font-size:46px;}.mbbs-noticias__lista{font-size:14px;padding-left:20px;}}',
         '#melmak-bbs__clima-wrap + #melmak-bbs__galeria{padding-top:64px;}',
@@ -770,13 +773,15 @@
             noticias.push({ titulo: _t, texto: _b, link: n.link ? String(n.link).trim() : '' });
         }
 
-        if (!eventos.length && !noticias.length) { return null; }
+        var infoEventos = datos.infoEventos ? String(datos.infoEventos).trim() : '';
+
+        if (!eventos.length && !infoEventos && !noticias.length) { return null; }
 
         var s = document.createElement('section');
         s.id = 'melmak-bbs__noticias';
         s.setAttribute('aria-label', 'Eventos y noticias MELMAK');
 
-        if (eventos.length) {
+        if (eventos.length || infoEventos) {
             var hEv = document.createElement('h2');
             hEv.className = 'mbbs-noticias__titulo';
             hEv.textContent = (datos.tituloEventos ? String(datos.tituloEventos).trim() : '') || 'EVENTOS CONFIRMADOS';
@@ -784,12 +789,20 @@
 
             var cajaEv = document.createElement('div');
             cajaEv.className = 'mbbs-noticias__caja mbbs-noticias__caja--eventos';
-            var ulEv = document.createElement('ul');
-            ulEv.className = 'mbbs-noticias__lista';
-            for (var k = 0; k < eventos.length; k++) {
-                ulEv.appendChild(crearItemEvento(eventos[k]));
+            if (eventos.length) {
+                var ulEv = document.createElement('ul');
+                ulEv.className = 'mbbs-noticias__lista';
+                for (var k = 0; k < eventos.length; k++) {
+                    ulEv.appendChild(crearItemEvento(eventos[k]));
+                }
+                cajaEv.appendChild(ulEv);
             }
-            cajaEv.appendChild(ulEv);
+            if (infoEventos) {
+                var pInfo = document.createElement('p');
+                pInfo.className = 'mbbs-eventos__info';
+                pInfo.textContent = infoEventos;
+                cajaEv.appendChild(pInfo);
+            }
             s.appendChild(cajaEv);
         }
 

@@ -44,6 +44,7 @@ textarea{min-height:60px;resize:vertical}textarea:focus,input:focus{outline:2px 
 .pcaja ul{margin:0;padding-left:23px;list-style:disc outside}.pcaja li{margin:0 0 8px;font-size:14px;line-height:1.5}.pcaja li:last-child{margin-bottom:0}
 .pcaja a{color:var(--t);font-weight:700;text-decoration:underline;text-underline-offset:3px}.pcaja strong{display:block;font-weight:700;line-height:1.35}.pcaja .ptexto{display:block;margin-top:2px}
 .pcaja .pdetalle{font-weight:400}.pcaja .pelink{white-space:nowrap;margin-left:2px}
+.pcaja .pinfo{margin:14px 0 0;font-weight:700;line-height:1.45;white-space:pre-line}.pcaja .pinfo:first-child{margin-top:0}
 .pvacio{text-align:center;color:#777;font-size:13px;margin:0}
 .ayuda{margin:24px 0 0;font-size:12.5px;line-height:1.6;color:#666}.ayuda strong{color:var(--t)}
 @media(max-width:640px){header{align-items:flex-start;flex-direction:column;gap:10px}.barra{position:static}.btn{flex:1 1 auto}.ptitulo{font-size:42px}.bloque__cab{flex-direction:column;align-items:flex-start}.bloque__cab .btn{width:100%}}
@@ -69,6 +70,8 @@ textarea{min-height:60px;resize:vertical}textarea:focus,input:focus{outline:2px 
   <label for="titulo-eventos">Título de la caja de eventos</label>
   <input id="titulo-eventos" type="text" placeholder="EVENTOS CONFIRMADOS">
   <div class="lista" id="lista-eventos"></div>
+  <label for="info-eventos">Info extra al final de la caja (en negrita, sin punto)</label>
+  <textarea id="info-eventos" placeholder="Ej: ENTRADA LIBRE HASTA LAS 18 HS.&#10;STAND 39 – PATIO PLANTA BAJA."></textarea>
 </section>
 
 <section class="bloque">
@@ -84,7 +87,7 @@ textarea{min-height:60px;resize:vertical}textarea:focus,input:focus{outline:2px 
 <section class="preview"><h2>Vista previa</h2><div class="marco">
   <div class="prev-bloque" id="prev-eventos" hidden>
     <div class="ptitulo" id="ptitulo-eventos">EVENTOS CONFIRMADOS</div>
-    <div class="pcaja pcaja--eventos"><ul id="plista-eventos"></ul></div>
+    <div class="pcaja pcaja--eventos"><ul id="plista-eventos"></ul><p class="pinfo" id="pinfo-eventos"></p></div>
   </div>
   <div class="prev-bloque" id="prev-noticias" hidden>
     <div class="ptitulo" id="ptitulo-noticias">NOTICIAS</div>
@@ -93,7 +96,7 @@ textarea{min-height:60px;resize:vertical}textarea:focus,input:focus{outline:2px 
   <p class="pvacio" id="pvacio-todo" hidden>Si no hay eventos ni noticias, la sección se oculta en la web.</p>
 </div></section>
 
-<p class="ayuda"><strong>1.</strong> Abrí <code>banner_principal_demo.js</code>. <strong>2.</strong> En eventos cargá nombre, día y horario, ubicación y link opcional; en noticias, título, texto y link opcional. <strong>3.</strong> Guardá. <strong>4.</strong> Subí el archivo al repositorio y actualizá el hash del script. Si no guarda directo, se descarga una copia: reemplazá el archivo en <code>_test</code>.</p>
+<p class="ayuda"><strong>1.</strong> Abrí <code>banner_principal_demo.js</code>. <strong>2.</strong> En eventos cargá nombre, día y horario, ubicación, link opcional y la info extra final (se muestra en negrita, sin punto); en noticias, título, texto y link opcional. <strong>3.</strong> Guardá. <strong>4.</strong> Subí el archivo al repositorio y actualizá el hash del script. Si no guarda directo, se descarga una copia: reemplazá el archivo en <code>_test</code>.</p>
 </main>
 <script>
 (function(){
@@ -102,12 +105,13 @@ var INICIO="/* MELMAK_NOTICIAS_INICIO */", FIN="/* MELMAK_NOTICIAS_FIN */", LINK
 var estadoEl=document.getElementById("estado"), archivoEl=document.getElementById("archivo");
 var listaEventosEl=document.getElementById("lista-eventos"), listaEl=document.getElementById("lista");
 var tituloEventosInput=document.getElementById("titulo-eventos"), tituloNoticiasInput=document.getElementById("titulo-noticias");
+var infoEventosInput=document.getElementById("info-eventos"), pinfoEventos=document.getElementById("pinfo-eventos");
 var plistaEventos=document.getElementById("plista-eventos"), plista=document.getElementById("plista");
 var prevEventos=document.getElementById("prev-eventos"), prevNoticias=document.getElementById("prev-noticias");
 var ptituloEventos=document.getElementById("ptitulo-eventos"), ptituloNoticias=document.getElementById("ptitulo-noticias");
 var pvacioTodo=document.getElementById("pvacio-todo"), fileInput=document.getElementById("file");
 
-var datos={tituloEventos:"EVENTOS CONFIRMADOS",eventos:[],tituloNoticias:"NOTICIAS",noticias:[]};
+var datos={tituloEventos:"EVENTOS CONFIRMADOS",eventos:[],infoEventos:"",tituloNoticias:"NOTICIAS",noticias:[]};
 var textoOriginal="", textoBackup="", nombre="", handle=null, sucio=false;
 
 function estado(m,t){estadoEl.textContent=m;estadoEl.className="estado"+(t?" "+t:"");}
@@ -124,6 +128,7 @@ function normalizar(obj){
   return {
     tituloEventos:texto(obj.tituloEventos)||"EVENTOS CONFIRMADOS",
     eventos:eventos,
+    infoEventos:texto(obj.infoEventos),
     tituloNoticias:texto(obj.tituloNoticias)||"NOTICIAS",
     noticias:noticias
   };
@@ -153,6 +158,7 @@ function cargar(textoArchivo,nombreArchivo,h){
   archivoEl.textContent="Archivo: "+nombre+(handle?" (guardado directo disponible)":" (se descargará una copia al guardar)");
   estado("Archivo cargado. "+datos.eventos.length+" evento"+(datos.eventos.length===1?"":"s")+" y "+datos.noticias.length+" noticia"+(datos.noticias.length===1?"":"s")+".","ok");
   tituloEventosInput.value=datos.tituloEventos;
+  infoEventosInput.value=datos.infoEventos;
   tituloNoticiasInput.value=datos.tituloNoticias;
   renderEventos(); renderNoticias(); preview();
 }
@@ -220,7 +226,8 @@ function renderNoticias(){
 
 function preview(){
   var evVis=datos.eventos.filter(function(e){return (e.nombre||"").trim()||(e.cuando||"").trim()||(e.lugar||"").trim()||(e.link||"").trim();});
-  prevEventos.hidden=evVis.length===0;
+  var infoEv=(datos.infoEventos||"").trim();
+  prevEventos.hidden=evVis.length===0&&!infoEv;
   plistaEventos.innerHTML="";
   if(evVis.length){
     ptituloEventos.textContent=(datos.tituloEventos||"").trim()||"EVENTOS CONFIRMADOS";
@@ -234,6 +241,8 @@ function preview(){
       plistaEventos.appendChild(li);
     });
   }
+  pinfoEventos.textContent=infoEv;
+  pinfoEventos.hidden=!infoEv;
 
   var notVis=datos.noticias.filter(function(n){return (n.titulo||"").trim()||(n.texto||"").trim();});
   prevNoticias.hidden=notVis.length===0;
@@ -249,7 +258,7 @@ function preview(){
       plista.appendChild(li);
     });
   }
-  pvacioTodo.hidden=evVis.length>0||notVis.length>0;
+  pvacioTodo.hidden=evVis.length>0||infoEv!==""||notVis.length>0;
 }
 
 function validar(){
@@ -273,6 +282,7 @@ function validar(){
   return {
     tituloEventos:(datos.tituloEventos||"").trim()||"EVENTOS CONFIRMADOS",
     eventos:eventos,
+    infoEventos:(datos.infoEventos||"").trim(),
     tituloNoticias:(datos.tituloNoticias||"").trim()||"NOTICIAS",
     noticias:noticias
   };
@@ -291,6 +301,7 @@ async function guardar(){
 }
 
 tituloEventosInput.oninput=function(){datos.tituloEventos=tituloEventosInput.value;sucio=true;preview();};
+infoEventosInput.oninput=function(){datos.infoEventos=infoEventosInput.value;sucio=true;preview();};
 tituloNoticiasInput.oninput=function(){datos.tituloNoticias=tituloNoticiasInput.value;sucio=true;preview();};
 document.getElementById("agregar-evento").onclick=agregarEvento;
 document.getElementById("agregar").onclick=agregar;
