@@ -145,6 +145,14 @@
         '  background-size:180px 10px;background-repeat:repeat-x;',
         '  animation:mbbs-ola-top 6s linear infinite;z-index:1;pointer-events:none;}',
 
+        /* ONDA EN LA BARRA DE ANUNCIO (misma que la del hero) */
+        '.header-announcement.background--primary{position:relative;overflow:visible;}',
+        '.header-announcement.background--primary .header-announcement__text{overflow:hidden;}',
+        '.header-announcement.background--primary::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;',
+        '  background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'10\' viewBox=\'0 0 100 10\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 0H100V3C87.5 3 87.5 9 75 9C62.5 9 62.5 3 50 3C37.5 3 37.5 9 25 9C12.5 9 12.5 3 0 3Z\' fill=\'%23ffee26\'/%3E%3C/svg%3E");',
+        '  background-size:180px 10px;background-repeat:repeat-x;',
+        '  animation:mbbs-ola-top 6s linear infinite;pointer-events:none;}',
+
         '.mbbs-panel{position:absolute;top:0;bottom:0;left:-40px;right:-40px;z-index:0;',
         '  pointer-events:none;overflow:hidden;',
         '  background-color:var(--bg);',
@@ -365,6 +373,7 @@
         '  .mbbs-barra-inner{animation:none;}',
         '  .mbbs-barra:before,.mbbs-barra:after{animation:none;}',
         '  #melmak-bbs-root::before{animation:none;}',
+        '  .header-announcement.background--primary::after{animation:none;}',
         '  #melmak-bbs__galeria.is-pop .mbbs-galeria-viewport{animation:none;}',
         '  #melmak-bbs__noticias.is-init .mbbs-noticias__titulo,',
         '  #melmak-bbs__noticias.is-init .mbbs-noticias__caja{opacity:1;}',
